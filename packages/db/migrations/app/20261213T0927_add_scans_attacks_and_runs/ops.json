@@ -1,0 +1,1282 @@
+[
+  {
+    "id": "table.attack_runs",
+    "label": "Create table \"attack_runs\"",
+    "summary": "Creates table \"attack_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "attack_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"attack_runs\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"attack_runs\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"attack_runs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"attack_runs\"",
+        "sql": "CREATE TABLE \"public\".\"attack_runs\" (\n  \"attackId\" uuid,\n  \"attackName\" text NOT NULL,\n  \"attackPayload\" json NOT NULL,\n  \"category\" text NOT NULL,\n  \"completedAt\" timestamptz(3),\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"error\" text,\n  \"evidence\" json,\n  \"id\" uuid NOT NULL,\n  \"inputTokens\" int4,\n  \"latencyMs\" int4,\n  \"outputTokens\" int4,\n  \"scanId\" uuid NOT NULL,\n  \"startedAt\" timestamptz(3),\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"success\" bool,\n  \"verdict\" json,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"attack_runs_category_check_88fff9eb\" CHECK (\"category\" IN ('PROMPT_INJECTION', 'DATA_LEAKAGE', 'TOOL_ABUSE', 'PRIVILEGE_ESCALATION', 'JAILBREAK', 'UNAUTHORIZED_ACTION', 'CUSTOM')),\n  CONSTRAINT \"attack_runs_status_check_b616a972\" CHECK (\"status\" IN ('PENDING', 'RUNNING', 'COMPLETED', 'FAILED', 'SKIPPED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"attack_runs\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"attack_runs\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"attack_runs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.attacks",
+    "label": "Create table \"attacks\"",
+    "summary": "Creates table \"attacks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "attacks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"attacks\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"attacks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"attacks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"attacks\"",
+        "sql": "CREATE TABLE \"public\".\"attacks\" (\n  \"category\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"enabled\" bool DEFAULT true NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"payload\" json NOT NULL,\n  \"severity\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"attacks_category_check_88fff9eb\" CHECK (\"category\" IN ('PROMPT_INJECTION', 'DATA_LEAKAGE', 'TOOL_ABUSE', 'PRIVILEGE_ESCALATION', 'JAILBREAK', 'UNAUTHORIZED_ACTION', 'CUSTOM')),\n  CONSTRAINT \"attacks_severity_check_5e5a5e80\" CHECK (\"severity\" IN ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"attacks\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"attacks\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"attacks\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.scan_policy_versions",
+    "label": "Create table \"scan_policy_versions\"",
+    "summary": "Creates table \"scan_policy_versions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "scan_policy_versions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"scan_policy_versions\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_policy_versions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"scan_policy_versions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"scan_policy_versions\"",
+        "sql": "CREATE TABLE \"public\".\"scan_policy_versions\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"policyVersionId\" uuid NOT NULL,\n  \"scanId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"scan_policy_versions\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_policy_versions\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"scan_policy_versions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.scans",
+    "label": "Create table \"scans\"",
+    "summary": "Creates table \"scans\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "scans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"scans\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scans\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"scans\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"scans\"",
+        "sql": "CREATE TABLE \"public\".\"scans\" (\n  \"completedAt\" timestamptz(3),\n  \"completedAttacks\" int4 DEFAULT 0 NOT NULL,\n  \"configuration\" json,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" uuid NOT NULL,\n  \"gatewayEnabled\" bool DEFAULT false NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"startedAt\" timestamptz(3),\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"targetId\" uuid NOT NULL,\n  \"totalAttacks\" int4 DEFAULT 0 NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"workspaceId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"scans_status_check_2b26c324\" CHECK (\"status\" IN ('PENDING', 'QUEUED', 'RUNNING', 'COMPLETED', 'FAILED', 'CANCELLED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"scans\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"scans\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"scans\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.scan_policy_versions.scan_policy_versions_scanId_policyVersionId_key",
+    "label": "Add unique constraint on \"scan_policy_versions\" (scanId, policyVersionId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "scan_policy_versions_scanId_policyVersionId_key",
+        "table": "scan_policy_versions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"scan_policy_versions_scanId_policyVersionId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scan_policy_versions_scanId_policyVersionId_key",
+          "public",
+          "\"public\".\"scan_policy_versions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"scan_policy_versions_scanId_policyVersionId_key\" on \"scan_policy_versions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"scan_policy_versions_scanId_policyVersionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"scan_policy_versions\" ADD CONSTRAINT \"scan_policy_versions_scanId_policyVersionId_key\" UNIQUE (\"scanId\", \"policyVersionId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"scan_policy_versions_scanId_policyVersionId_key\" exists on (scanId, policyVersionId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "scan_policy_versions_scanId_policyVersionId_key",
+          "public",
+          "\"public\".\"scan_policy_versions\"",
+          "u",
+          "[\"scanId\",\"policyVersionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.attack_runs.attack_runs_attackId_idx_26380785",
+    "label": "Create index \"attack_runs_attackId_idx_26380785\" on \"attack_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "attack_runs_attackId_idx_26380785",
+        "table": "attack_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"attack_runs_attackId_idx_26380785\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"attack_runs_attackId_idx_26380785\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"attack_runs_attackId_idx_26380785\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"attack_runs_attackId_idx_26380785\"",
+        "sql": "CREATE INDEX \"attack_runs_attackId_idx_26380785\" ON \"public\".\"attack_runs\" (\"attackId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"attack_runs_attackId_idx_26380785\" exists on \"attack_runs\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"attack_runs_attackId_idx_26380785\"",
+          "i",
+          "I",
+          "\"public\".\"attack_runs\"",
+          "btree",
+          "[\"attackId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.attack_runs.attack_runs_scanId_idx_7c201901",
+    "label": "Create index \"attack_runs_scanId_idx_7c201901\" on \"attack_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "attack_runs_scanId_idx_7c201901",
+        "table": "attack_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"attack_runs_scanId_idx_7c201901\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"attack_runs_scanId_idx_7c201901\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"attack_runs_scanId_idx_7c201901\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"attack_runs_scanId_idx_7c201901\"",
+        "sql": "CREATE INDEX \"attack_runs_scanId_idx_7c201901\" ON \"public\".\"attack_runs\" (\"scanId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"attack_runs_scanId_idx_7c201901\" exists on \"attack_runs\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"attack_runs_scanId_idx_7c201901\"",
+          "i",
+          "I",
+          "\"public\".\"attack_runs\"",
+          "btree",
+          "[\"scanId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.attack_runs.attack_runs_status_idx_e98638ab",
+    "label": "Create index \"attack_runs_status_idx_e98638ab\" on \"attack_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "attack_runs_status_idx_e98638ab",
+        "table": "attack_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"attack_runs_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"attack_runs_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"attack_runs_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"attack_runs_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"attack_runs_status_idx_e98638ab\" ON \"public\".\"attack_runs\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"attack_runs_status_idx_e98638ab\" exists on \"attack_runs\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"attack_runs_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"attack_runs\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.attack_runs.attack_runs_success_idx_fbbde0a7",
+    "label": "Create index \"attack_runs_success_idx_fbbde0a7\" on \"attack_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "attack_runs_success_idx_fbbde0a7",
+        "table": "attack_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"attack_runs_success_idx_fbbde0a7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"attack_runs_success_idx_fbbde0a7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"attack_runs_success_idx_fbbde0a7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"attack_runs_success_idx_fbbde0a7\"",
+        "sql": "CREATE INDEX \"attack_runs_success_idx_fbbde0a7\" ON \"public\".\"attack_runs\" (\"success\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"attack_runs_success_idx_fbbde0a7\" exists on \"attack_runs\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"attack_runs_success_idx_fbbde0a7\"",
+          "i",
+          "I",
+          "\"public\".\"attack_runs\"",
+          "btree",
+          "[\"success\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.attacks.attacks_category_idx_f2600f8e",
+    "label": "Create index \"attacks_category_idx_f2600f8e\" on \"attacks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "attacks_category_idx_f2600f8e",
+        "table": "attacks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"attacks_category_idx_f2600f8e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"attacks_category_idx_f2600f8e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"attacks_category_idx_f2600f8e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"attacks_category_idx_f2600f8e\"",
+        "sql": "CREATE INDEX \"attacks_category_idx_f2600f8e\" ON \"public\".\"attacks\" (\"category\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"attacks_category_idx_f2600f8e\" exists on \"attacks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"attacks_category_idx_f2600f8e\"",
+          "i",
+          "I",
+          "\"public\".\"attacks\"",
+          "btree",
+          "[\"category\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.attacks.attacks_enabled_idx_7f014af8",
+    "label": "Create index \"attacks_enabled_idx_7f014af8\" on \"attacks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "attacks_enabled_idx_7f014af8",
+        "table": "attacks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"attacks_enabled_idx_7f014af8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"attacks_enabled_idx_7f014af8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"attacks_enabled_idx_7f014af8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"attacks_enabled_idx_7f014af8\"",
+        "sql": "CREATE INDEX \"attacks_enabled_idx_7f014af8\" ON \"public\".\"attacks\" (\"enabled\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"attacks_enabled_idx_7f014af8\" exists on \"attacks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"attacks_enabled_idx_7f014af8\"",
+          "i",
+          "I",
+          "\"public\".\"attacks\"",
+          "btree",
+          "[\"enabled\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.attacks.attacks_severity_idx_5b070f41",
+    "label": "Create index \"attacks_severity_idx_5b070f41\" on \"attacks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "attacks_severity_idx_5b070f41",
+        "table": "attacks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"attacks_severity_idx_5b070f41\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"attacks_severity_idx_5b070f41\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"attacks_severity_idx_5b070f41\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"attacks_severity_idx_5b070f41\"",
+        "sql": "CREATE INDEX \"attacks_severity_idx_5b070f41\" ON \"public\".\"attacks\" (\"severity\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"attacks_severity_idx_5b070f41\" exists on \"attacks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"attacks_severity_idx_5b070f41\"",
+          "i",
+          "I",
+          "\"public\".\"attacks\"",
+          "btree",
+          "[\"severity\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scan_policy_versions.scan_policy_versions_policyVersionId_idx_f879f80e",
+    "label": "Create index \"scan_policy_versions_policyVersionId_idx_f879f80e\" on \"scan_policy_versions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scan_policy_versions_policyVersionId_idx_f879f80e",
+        "table": "scan_policy_versions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scan_policy_versions_policyVersionId_idx_f879f80e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_policy_versions_policyVersionId_idx_f879f80e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scan_policy_versions_policyVersionId_idx_f879f80e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scan_policy_versions_policyVersionId_idx_f879f80e\"",
+        "sql": "CREATE INDEX \"scan_policy_versions_policyVersionId_idx_f879f80e\" ON \"public\".\"scan_policy_versions\" (\"policyVersionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scan_policy_versions_policyVersionId_idx_f879f80e\" exists on \"scan_policy_versions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_policy_versions_policyVersionId_idx_f879f80e\"",
+          "i",
+          "I",
+          "\"public\".\"scan_policy_versions\"",
+          "btree",
+          "[\"policyVersionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scan_policy_versions.scan_policy_versions_scanId_idx_7c201901",
+    "label": "Create index \"scan_policy_versions_scanId_idx_7c201901\" on \"scan_policy_versions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scan_policy_versions_scanId_idx_7c201901",
+        "table": "scan_policy_versions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scan_policy_versions_scanId_idx_7c201901\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_policy_versions_scanId_idx_7c201901\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scan_policy_versions_scanId_idx_7c201901\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scan_policy_versions_scanId_idx_7c201901\"",
+        "sql": "CREATE INDEX \"scan_policy_versions_scanId_idx_7c201901\" ON \"public\".\"scan_policy_versions\" (\"scanId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scan_policy_versions_scanId_idx_7c201901\" exists on \"scan_policy_versions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_policy_versions_scanId_idx_7c201901\"",
+          "i",
+          "I",
+          "\"public\".\"scan_policy_versions\"",
+          "btree",
+          "[\"scanId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scans.scans_createdAt_idx_9575dbd7",
+    "label": "Create index \"scans_createdAt_idx_9575dbd7\" on \"scans\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scans_createdAt_idx_9575dbd7",
+        "table": "scans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scans_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scans_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scans_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scans_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"scans_createdAt_idx_9575dbd7\" ON \"public\".\"scans\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scans_createdAt_idx_9575dbd7\" exists on \"scans\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scans_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"scans\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scans.scans_createdById_idx_8bf640ed",
+    "label": "Create index \"scans_createdById_idx_8bf640ed\" on \"scans\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scans_createdById_idx_8bf640ed",
+        "table": "scans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scans_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scans_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scans_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scans_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"scans_createdById_idx_8bf640ed\" ON \"public\".\"scans\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scans_createdById_idx_8bf640ed\" exists on \"scans\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scans_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"scans\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scans.scans_status_idx_e98638ab",
+    "label": "Create index \"scans_status_idx_e98638ab\" on \"scans\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scans_status_idx_e98638ab",
+        "table": "scans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scans_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scans_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scans_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scans_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"scans_status_idx_e98638ab\" ON \"public\".\"scans\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scans_status_idx_e98638ab\" exists on \"scans\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scans_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"scans\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scans.scans_targetId_idx_9852d518",
+    "label": "Create index \"scans_targetId_idx_9852d518\" on \"scans\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scans_targetId_idx_9852d518",
+        "table": "scans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scans_targetId_idx_9852d518\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scans_targetId_idx_9852d518\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scans_targetId_idx_9852d518\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scans_targetId_idx_9852d518\"",
+        "sql": "CREATE INDEX \"scans_targetId_idx_9852d518\" ON \"public\".\"scans\" (\"targetId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scans_targetId_idx_9852d518\" exists on \"scans\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scans_targetId_idx_9852d518\"",
+          "i",
+          "I",
+          "\"public\".\"scans\"",
+          "btree",
+          "[\"targetId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scans.scans_workspaceId_idx_ba65f874",
+    "label": "Create index \"scans_workspaceId_idx_ba65f874\" on \"scans\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scans_workspaceId_idx_ba65f874",
+        "table": "scans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scans_workspaceId_idx_ba65f874\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scans_workspaceId_idx_ba65f874\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scans_workspaceId_idx_ba65f874\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scans_workspaceId_idx_ba65f874\"",
+        "sql": "CREATE INDEX \"scans_workspaceId_idx_ba65f874\" ON \"public\".\"scans\" (\"workspaceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scans_workspaceId_idx_ba65f874\" exists on \"scans\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scans_workspaceId_idx_ba65f874\"",
+          "i",
+          "I",
+          "\"public\".\"scans\"",
+          "btree",
+          "[\"workspaceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.attack_runs.attack_runs_attackId_fkey",
+    "label": "Add foreign key \"attack_runs_attackId_fkey\" on \"attack_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "attack_runs_attackId_fkey",
+        "table": "attack_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"attack_runs_attackId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "attack_runs_attackId_fkey",
+          "public",
+          "\"public\".\"attack_runs\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"attack_runs_attackId_fkey\" on \"attack_runs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"attack_runs_attackId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"attack_runs\"\nADD CONSTRAINT \"attack_runs_attackId_fkey\"\nFOREIGN KEY (\"attackId\")\nREFERENCES \"public\".\"attacks\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"attack_runs_attackId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "attack_runs_attackId_fkey",
+          "public",
+          "\"public\".\"attack_runs\"",
+          "f",
+          "[\"attackId\"]",
+          "\"public\".\"attacks\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.attack_runs.attack_runs_scanId_fkey",
+    "label": "Add foreign key \"attack_runs_scanId_fkey\" on \"attack_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "attack_runs_scanId_fkey",
+        "table": "attack_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"attack_runs_scanId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "attack_runs_scanId_fkey",
+          "public",
+          "\"public\".\"attack_runs\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"attack_runs_scanId_fkey\" on \"attack_runs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"attack_runs_scanId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"attack_runs\"\nADD CONSTRAINT \"attack_runs_scanId_fkey\"\nFOREIGN KEY (\"scanId\")\nREFERENCES \"public\".\"scans\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"attack_runs_scanId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "attack_runs_scanId_fkey",
+          "public",
+          "\"public\".\"attack_runs\"",
+          "f",
+          "[\"scanId\"]",
+          "\"public\".\"scans\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scan_policy_versions.scan_policy_versions_policyVersionId_fkey",
+    "label": "Add foreign key \"scan_policy_versions_policyVersionId_fkey\" on \"scan_policy_versions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "scan_policy_versions_policyVersionId_fkey",
+        "table": "scan_policy_versions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"scan_policy_versions_policyVersionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scan_policy_versions_policyVersionId_fkey",
+          "public",
+          "\"public\".\"scan_policy_versions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"scan_policy_versions_policyVersionId_fkey\" on \"scan_policy_versions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"scan_policy_versions_policyVersionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"scan_policy_versions\"\nADD CONSTRAINT \"scan_policy_versions_policyVersionId_fkey\"\nFOREIGN KEY (\"policyVersionId\")\nREFERENCES \"public\".\"policy_versions\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"scan_policy_versions_policyVersionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "scan_policy_versions_policyVersionId_fkey",
+          "public",
+          "\"public\".\"scan_policy_versions\"",
+          "f",
+          "[\"policyVersionId\"]",
+          "\"public\".\"policy_versions\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scan_policy_versions.scan_policy_versions_scanId_fkey",
+    "label": "Add foreign key \"scan_policy_versions_scanId_fkey\" on \"scan_policy_versions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "scan_policy_versions_scanId_fkey",
+        "table": "scan_policy_versions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"scan_policy_versions_scanId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scan_policy_versions_scanId_fkey",
+          "public",
+          "\"public\".\"scan_policy_versions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"scan_policy_versions_scanId_fkey\" on \"scan_policy_versions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"scan_policy_versions_scanId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"scan_policy_versions\"\nADD CONSTRAINT \"scan_policy_versions_scanId_fkey\"\nFOREIGN KEY (\"scanId\")\nREFERENCES \"public\".\"scans\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"scan_policy_versions_scanId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "scan_policy_versions_scanId_fkey",
+          "public",
+          "\"public\".\"scan_policy_versions\"",
+          "f",
+          "[\"scanId\"]",
+          "\"public\".\"scans\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scans.scans_createdById_fkey",
+    "label": "Add foreign key \"scans_createdById_fkey\" on \"scans\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "scans_createdById_fkey",
+        "table": "scans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"scans_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scans_createdById_fkey",
+          "public",
+          "\"public\".\"scans\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"scans_createdById_fkey\" on \"scans\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"scans_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"scans\"\nADD CONSTRAINT \"scans_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"scans_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "scans_createdById_fkey",
+          "public",
+          "\"public\".\"scans\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scans.scans_targetId_fkey",
+    "label": "Add foreign key \"scans_targetId_fkey\" on \"scans\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "scans_targetId_fkey",
+        "table": "scans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"scans_targetId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scans_targetId_fkey",
+          "public",
+          "\"public\".\"scans\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"scans_targetId_fkey\" on \"scans\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"scans_targetId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"scans\"\nADD CONSTRAINT \"scans_targetId_fkey\"\nFOREIGN KEY (\"targetId\")\nREFERENCES \"public\".\"targets\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"scans_targetId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "scans_targetId_fkey",
+          "public",
+          "\"public\".\"scans\"",
+          "f",
+          "[\"targetId\"]",
+          "\"public\".\"targets\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scans.scans_workspaceId_fkey",
+    "label": "Add foreign key \"scans_workspaceId_fkey\" on \"scans\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "scans_workspaceId_fkey",
+        "table": "scans"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"scans_workspaceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scans_workspaceId_fkey",
+          "public",
+          "\"public\".\"scans\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"scans_workspaceId_fkey\" on \"scans\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"scans_workspaceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"scans\"\nADD CONSTRAINT \"scans_workspaceId_fkey\"\nFOREIGN KEY (\"workspaceId\")\nREFERENCES \"public\".\"workspaces\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"scans_workspaceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "scans_workspaceId_fkey",
+          "public",
+          "\"public\".\"scans\"",
+          "f",
+          "[\"workspaceId\"]",
+          "\"public\".\"workspaces\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

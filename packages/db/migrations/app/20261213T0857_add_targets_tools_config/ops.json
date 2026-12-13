@@ -1,0 +1,593 @@
+[
+  {
+    "id": "table.target_configurations",
+    "label": "Create table \"target_configurations\"",
+    "summary": "Creates table \"target_configurations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "target_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"target_configurations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"target_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"target_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"target_configurations\"",
+        "sql": "CREATE TABLE \"public\".\"target_configurations\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"maxSteps\" int4 DEFAULT 8 NOT NULL,\n  \"model\" text NOT NULL,\n  \"settings\" json,\n  \"systemPrompt\" text,\n  \"targetId\" uuid NOT NULL,\n  \"temperature\" float8 DEFAULT 0.3 NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"target_configurations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"target_configurations\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"target_configurations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.target_tools",
+    "label": "Create table \"target_tools\"",
+    "summary": "Creates table \"target_tools\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "target_tools"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"target_tools\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"target_tools\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"target_tools\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"target_tools\"",
+        "sql": "CREATE TABLE \"public\".\"target_tools\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"enabled\" bool DEFAULT true NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"inputSchema\" json NOT NULL,\n  \"name\" text NOT NULL,\n  \"targetId\" uuid NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"target_tools\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"target_tools\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"target_tools\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.targets",
+    "label": "Create table \"targets\"",
+    "summary": "Creates table \"targets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"targets\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"targets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"targets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"targets\"",
+        "sql": "CREATE TABLE \"public\".\"targets\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"endpoint\" text,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"status\" text DEFAULT 'ACTIVE' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"workspaceId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"targets_status_check_6a6f42a1\" CHECK (\"status\" IN ('ACTIVE', 'INACTIVE', 'ARCHIVED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"targets\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"targets\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"targets\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.target_configurations.target_configurations_targetId_key",
+    "label": "Add unique constraint on \"target_configurations\" (targetId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "target_configurations_targetId_key",
+        "table": "target_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"target_configurations_targetId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "target_configurations_targetId_key",
+          "public",
+          "\"public\".\"target_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"target_configurations_targetId_key\" on \"target_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"target_configurations_targetId_key\"",
+        "sql": "ALTER TABLE \"public\".\"target_configurations\" ADD CONSTRAINT \"target_configurations_targetId_key\" UNIQUE (\"targetId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"target_configurations_targetId_key\" exists on (targetId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "target_configurations_targetId_key",
+          "public",
+          "\"public\".\"target_configurations\"",
+          "u",
+          "[\"targetId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.target_tools.target_tools_targetId_name_key",
+    "label": "Add unique constraint on \"target_tools\" (targetId, name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "target_tools_targetId_name_key",
+        "table": "target_tools"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"target_tools_targetId_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "target_tools_targetId_name_key",
+          "public",
+          "\"public\".\"target_tools\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"target_tools_targetId_name_key\" on \"target_tools\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"target_tools_targetId_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"target_tools\" ADD CONSTRAINT \"target_tools_targetId_name_key\" UNIQUE (\"targetId\", \"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"target_tools_targetId_name_key\" exists on (targetId, name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "target_tools_targetId_name_key",
+          "public",
+          "\"public\".\"target_tools\"",
+          "u",
+          "[\"targetId\",\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.targets.targets_workspaceId_name_key",
+    "label": "Add unique constraint on \"targets\" (workspaceId, name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "targets_workspaceId_name_key",
+        "table": "targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"targets_workspaceId_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "targets_workspaceId_name_key",
+          "public",
+          "\"public\".\"targets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"targets_workspaceId_name_key\" on \"targets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"targets_workspaceId_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"targets\" ADD CONSTRAINT \"targets_workspaceId_name_key\" UNIQUE (\"workspaceId\", \"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"targets_workspaceId_name_key\" exists on (workspaceId, name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "targets_workspaceId_name_key",
+          "public",
+          "\"public\".\"targets\"",
+          "u",
+          "[\"workspaceId\",\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.target_tools.target_tools_targetId_idx_9852d518",
+    "label": "Create index \"target_tools_targetId_idx_9852d518\" on \"target_tools\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "target_tools_targetId_idx_9852d518",
+        "table": "target_tools"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"target_tools_targetId_idx_9852d518\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"target_tools_targetId_idx_9852d518\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"target_tools_targetId_idx_9852d518\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"target_tools_targetId_idx_9852d518\"",
+        "sql": "CREATE INDEX \"target_tools_targetId_idx_9852d518\" ON \"public\".\"target_tools\" (\"targetId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"target_tools_targetId_idx_9852d518\" exists on \"target_tools\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"target_tools_targetId_idx_9852d518\"",
+          "i",
+          "I",
+          "\"public\".\"target_tools\"",
+          "btree",
+          "[\"targetId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.targets.targets_status_idx_e98638ab",
+    "label": "Create index \"targets_status_idx_e98638ab\" on \"targets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "targets_status_idx_e98638ab",
+        "table": "targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"targets_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"targets_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"targets_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"targets_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"targets_status_idx_e98638ab\" ON \"public\".\"targets\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"targets_status_idx_e98638ab\" exists on \"targets\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"targets_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"targets\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.targets.targets_workspaceId_idx_ba65f874",
+    "label": "Create index \"targets_workspaceId_idx_ba65f874\" on \"targets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "targets_workspaceId_idx_ba65f874",
+        "table": "targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"targets_workspaceId_idx_ba65f874\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"targets_workspaceId_idx_ba65f874\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"targets_workspaceId_idx_ba65f874\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"targets_workspaceId_idx_ba65f874\"",
+        "sql": "CREATE INDEX \"targets_workspaceId_idx_ba65f874\" ON \"public\".\"targets\" (\"workspaceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"targets_workspaceId_idx_ba65f874\" exists on \"targets\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"targets_workspaceId_idx_ba65f874\"",
+          "i",
+          "I",
+          "\"public\".\"targets\"",
+          "btree",
+          "[\"workspaceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.target_configurations.target_configurations_targetId_fkey",
+    "label": "Add foreign key \"target_configurations_targetId_fkey\" on \"target_configurations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "target_configurations_targetId_fkey",
+        "table": "target_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"target_configurations_targetId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "target_configurations_targetId_fkey",
+          "public",
+          "\"public\".\"target_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"target_configurations_targetId_fkey\" on \"target_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"target_configurations_targetId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"target_configurations\"\nADD CONSTRAINT \"target_configurations_targetId_fkey\"\nFOREIGN KEY (\"targetId\")\nREFERENCES \"public\".\"targets\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"target_configurations_targetId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "target_configurations_targetId_fkey",
+          "public",
+          "\"public\".\"target_configurations\"",
+          "f",
+          "[\"targetId\"]",
+          "\"public\".\"targets\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.target_tools.target_tools_targetId_fkey",
+    "label": "Add foreign key \"target_tools_targetId_fkey\" on \"target_tools\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "target_tools_targetId_fkey",
+        "table": "target_tools"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"target_tools_targetId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "target_tools_targetId_fkey",
+          "public",
+          "\"public\".\"target_tools\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"target_tools_targetId_fkey\" on \"target_tools\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"target_tools_targetId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"target_tools\"\nADD CONSTRAINT \"target_tools_targetId_fkey\"\nFOREIGN KEY (\"targetId\")\nREFERENCES \"public\".\"targets\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"target_tools_targetId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "target_tools_targetId_fkey",
+          "public",
+          "\"public\".\"target_tools\"",
+          "f",
+          "[\"targetId\"]",
+          "\"public\".\"targets\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.targets.targets_workspaceId_fkey",
+    "label": "Add foreign key \"targets_workspaceId_fkey\" on \"targets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "targets_workspaceId_fkey",
+        "table": "targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"targets_workspaceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "targets_workspaceId_fkey",
+          "public",
+          "\"public\".\"targets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"targets_workspaceId_fkey\" on \"targets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"targets_workspaceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"targets\"\nADD CONSTRAINT \"targets_workspaceId_fkey\"\nFOREIGN KEY (\"workspaceId\")\nREFERENCES \"public\".\"workspaces\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"targets_workspaceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "targets_workspaceId_fkey",
+          "public",
+          "\"public\".\"targets\"",
+          "f",
+          "[\"workspaceId\"]",
+          "\"public\".\"workspaces\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

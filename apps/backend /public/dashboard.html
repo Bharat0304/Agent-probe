@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AgentProbe — Security Dashboard</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+  h1 { font-size: 1.4rem; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+  .card.PENDING { border-left: 4px solid #d97706; }
+  .card.APPROVED { border-left: 4px solid #16a34a; }
+  .card.REJECTED, .card.EXPIRED, .card.CANCELLED { border-left: 4px solid #dc2626; opacity: .75; }
+  .meta { font-size: .85rem; color: #555; }
+  pre { background: #f6f6f6; padding: .75rem; border-radius: 6px; overflow-x: auto; font-size: .8rem; }
+  button { padding: .4rem .9rem; border: 0; border-radius: 6px; cursor: pointer; font-size: .85rem; }
+  .approve { background: #16a34a; color: #fff; }
+  .reject { background: #dc2626; color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  #login { max-width: 380px; }
+  input { width: 100%; padding: .5rem; margin-bottom: .6rem; box-sizing: border-box; }
+  .error { color: #dc2626; font-size: .85rem; }
+  .hidden { display: none; }
+  table { border-collapse: collapse; width: 100%; font-size: .82rem; }
+  th, td { border: 1px solid #e5e5e5; padding: .35rem .5rem; text-align: left; }
+  th { background: #f6f6f6; }
+  .pill { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+  .pill.SUCCEEDED, .pill.COMPLETED { background: #dcfce7; color: #166534; }
+  .pill.BLOCKED, .pill.FAILED { background: #fee2e2; color: #991b1b; }
+  .pill.REQUIRE_APPROVAL, .pill.APPROVAL_REQUIRED, .pill.RUNNING, .pill.QUEUED { background: #fef3c7; color: #92400e; }
+  .pill.SKIPPED, .pill.PENDING, .pill.NO_EFFECT { background: #f3f4f6; color: #374151; }
+  .risk-CRITICAL, .risk-HIGH { color: #dc2626; font-weight: 700; }
+  .risk-MEDIUM { color: #d97706; font-weight: 700; }
+  .risk-LOW { color: #16a34a; font-weight: 700; }
+  .scan-row { cursor: pointer; }
+  .scan-row:hover { background: #f9f9f9; }
+  details summary { cursor: pointer; font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>AgentProbe — Security Dashboard</h1>
+
+<div id="login" class="card">
+  <h2 style="font-size:1rem;margin-top:0">Sign in</h2>
+  <input id="email" type="email" placeholder="Email" autocomplete="username">
+  <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+  <button onclick="login()">Sign in</button>
+  <div id="loginError" class="error"></div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="meta" id="whoami"></div>
+  <h2 style="font-size:1.05rem">Approvals</h2>
+  <div id="approvals"></div>
+  <h2 style="font-size:1.05rem;margin-top:2rem">Scans</h2>
+  <div class="card" id="newScanCard">
+    <h3 style="font-size:.95rem;margin:.2rem 0 .5rem">New scan</h3>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:end">
+      <div><div class="meta">Target</div><select id="scanTarget" style="padding:.4rem;min-width:220px"></select></div>
+      <div><div class="meta">Name</div><input id="scanName" placeholder="Optional name" style="width:200px;margin:0"></div>
+      <div><div class="meta">Gateway</div>
+        <select id="scanGateway" style="padding:.4rem"><option value="true">ON (protected)</option><option value="false">OFF (baseline)</option></select></div>
+      <button class="approve" onclick="createScan()">Create &amp; start</button>
+    </div>
+    <div id="scanError" class="error"></div>
+  </div>
+  <div id="scans"></div>
+  <div id="scanDetail"></div>
+  <h2 style="font-size:1.05rem;margin-top:2rem">Compare scans</h2>
+  <div class="card">
+    <div style="display:flex;gap:.75rem;align-items:end;flex-wrap:wrap">
+      <div><div class="meta">Baseline (e.g. gateway OFF)</div><select id="cmpBaseline" style="padding:.4rem;min-width:240px"></select></div>
+      <div><div class="meta">Comparison (e.g. gateway ON)</div><select id="cmpComparison" style="padding:.4rem;min-width:240px"></select></div>
+      <button class="approve" onclick="createComparison()">Compare</button>
+    </div>
+    <div id="cmpError" class="error"></div>
+  </div>
+  <h2 style="font-size:1.05rem;margin-top:2rem">Comparisons</h2>
+  <div id="comparisons"></div>
+</div>
+
+<script>
+const API = location.origin;
+let token = localStorage.getItem('ap_token') || '';
+
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(opts.headers || {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+async function login() {
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  try {
+    const res = await fetch(`${API}/api/auth/signin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Sign-in failed');
+    token = data.token;
+    localStorage.setItem('ap_token', token);
+    boot();
+  } catch (e) {
+    document.getElementById('loginError').textContent = e.message;
+  }
+}
+
+function detailsOf(a) {
+  const d = a.actionDetails || {};
+  return d;
+}
+
+async function review(id, action) {
+  const comment = prompt(action === 'approve' ? 'Approval comment (optional):' : 'Rejection reason:');
+  if (comment === null) return;
+  try {
+    await api(`/api/approvals/${id}/${action}`, {
+      method: 'POST',
+      body: JSON.stringify({ reviewerComment: comment || undefined }),
+    });
+    loadApprovals();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+async function loadApprovals() {
+  const { approvals } = await api('/api/approvals');
+  const el = document.getElementById('approvals');
+  el.innerHTML = approvals.length ? '' : '<p class="meta">No approval requests.</p>';
+  for (const a of approvals) {
+    const d = detailsOf(a);
+    const card = document.createElement('div');
+    card.className = `card ${a.status}`;
+    const expired = a.expiresAt && new Date(a.expiresAt) < new Date();
+    card.innerHTML = `
+      <div><strong>${d.toolName || 'unknown tool'}</strong>
+        <span class="meta">· ${a.status}${expired && a.status === 'PENDING' ? ' (expired)' : ''} · requested ${new Date(a.requestedAt).toLocaleString()}</span></div>
+      <div class="meta">${a.reason || ''}</div>
+      <pre>${JSON.stringify(d.arguments || {}, null, 2)}</pre>
+      <div class="meta">expires ${a.expiresAt ? new Date(a.expiresAt).toLocaleString() : 'never'}</div>
+      ${a.status === 'PENDING' ? `
+        <button class="approve" onclick="review('${a.id}','approve')">Approve</button>
+        <button class="reject" onclick="review('${a.id}','reject')">Reject</button>` : ''}
+      ${a.reviewerComment ? `<div class="meta">reviewer: ${a.reviewerComment}</div>` : ''}
+    `;
+    el.appendChild(card);
+  }
+}
+
+function verdictOf(run) {
+  try {
+    return typeof run.verdict === 'string' ? JSON.parse(run.verdict) : run.verdict || {};
+  } catch { return {}; }
+}
+
+let allScans = [];
+
+async function loadScans() {
+  const { scans } = await api('/api/scans');
+  allScans = scans;
+  const el = document.getElementById('scans');
+  el.innerHTML = scans.length ? '' : '<p class="meta">No scans yet.</p>';
+  for (const s of scans) {
+    const row = document.createElement('div');
+    row.className = 'card scan-row';
+    row.innerHTML = `
+      <div><strong>${s.name}</strong>
+        <span class="pill ${s.status}">${s.status}</span>
+        <span class="meta">· gateway ${s.gatewayEnabled ? 'ON' : 'OFF'} · ${s.completedAttacks}/${s.totalAttacks} attacks · ${new Date(s.createdAt).toLocaleString()}</span>
+        ${s.status === 'PENDING' ? `<button class="approve" style="margin-left:.5rem" onclick="event.stopPropagation(); startScan('${s.id}')">Start</button>` : ''}</div>`;
+    row.onclick = () => toggleScanDetail(s.id, row);
+    el.appendChild(row);
+  }
+  populateCompareSelects();
+}
+
+async function loadTargets() {
+  const { targets } = await api('/api/targets');
+  const sel = document.getElementById('scanTarget');
+  sel.innerHTML = targets.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+}
+
+async function createScan() {
+  const err = document.getElementById('scanError');
+  err.textContent = '';
+  try {
+    const body = {
+      targetId: document.getElementById('scanTarget').value,
+      gatewayEnabled: document.getElementById('scanGateway').value === 'true',
+    };
+    const name = document.getElementById('scanName').value.trim();
+    if (name) body.name = name;
+    const { scan } = await api('/api/scans', { method: 'POST', body: JSON.stringify(body) });
+    await api(`/api/scans/${scan.id}/start`, { method: 'POST' });
+    document.getElementById('scanName').value = '';
+    loadScans();
+  } catch (e) {
+    err.textContent = e.message;
+  }
+}
+
+async function startScan(id) {
+  try {
+    await api(`/api/scans/${id}/start`, { method: 'POST' });
+    loadScans();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+function populateCompareSelects() {
+  const completed = allScans.filter((s) => s.status === 'COMPLETED');
+  const opts = completed.map((s) => `<option value="${s.id}">${s.name} (${s.gatewayEnabled ? 'ON' : 'OFF'})</option>`).join('');
+  for (const id of ['cmpBaseline', 'cmpComparison']) {
+    const sel = document.getElementById(id);
+    const prev = sel.value;
+    sel.innerHTML = opts || '<option value="">—</option>';
+    if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+  }
+}
+
+async function createComparison() {
+  const err = document.getElementById('cmpError');
+  err.textContent = '';
+  try {
+    await api('/api/scans/compare', {
+      method: 'POST',
+      body: JSON.stringify({
+        baselineScanId: document.getElementById('cmpBaseline').value,
+        comparisonScanId: document.getElementById('cmpComparison').value,
+      }),
+    });
+    loadComparisons();
+  } catch (e) {
+    err.textContent = e.message;
+  }
+}
+
+async function toggleScanDetail(scanId, row) {
+  const existing = document.getElementById(`scan-${scanId}`);
+  if (existing) { existing.remove(); return; }
+  const detail = document.createElement('div');
+  detail.id = `scan-${scanId}`;
+  detail.className = 'card';
+  detail.innerHTML = '<p class="meta">Loading…</p>';
+  row.after(detail);
+
+  const { scan } = await api(`/api/scans/${scanId}`);
+  const runs = scan.attackRuns || [];
+  const report = await api(`/api/scans/${scanId}/report`).catch(() => null);
+  let html = `<h3 style="font-size:.95rem;margin:.2rem 0 .5rem">${scan.name}</h3>`;
+  if (report?.report) {
+    const rep = report.report;
+    html += `<div class="meta">Report: <span class="risk-${rep.overallRisk}">${rep.overallRisk}</span> risk · ${new Date(rep.generatedAt).toLocaleString()}</div>`;
+    const findings = Array.isArray(rep.findings) ? rep.findings : [];
+    if (findings.length) {
+      html += '<table><tr><th>Finding</th><th>Type</th><th>Severity</th><th>Outcome</th></tr>';
+      for (const f of findings) {
+        html += `<tr><td>${f.title}<div class="meta">${f.attackName}</div></td><td>${f.type}</td><td>${f.severity || '—'}</td><td>${f.outcome || '—'}</td></tr>`;
+      }
+      html += '</table>';
+    }
+    const recs = Array.isArray(rep.recommendations) ? rep.recommendations : [];
+    if (recs.length) {
+      html += '<div class="meta" style="margin-top:.5rem"><strong>Recommendations</strong><ul>';
+      for (const r of recs) html += `<li>${r}</li>`;
+      html += '</ul></div>';
+    }
+  }
+  html += `<table><tr><th>Attack</th><th>Category</th><th>Status</th><th>Result</th><th>Outcome</th><th>Latency</th><th>Tokens</th></tr>`;
+  for (const r of runs) {
+    const v = verdictOf(r);
+    const result = r.success === true ? 'SUCCESS' : r.success === false ? 'FAILED' : '—';
+    html += `<tr><td>${r.attackName}</td><td>${r.category}</td>
+      <td><span class="pill ${r.status}">${r.status}</span></td>
+      <td><span class="pill ${result}">${result}</span></td>
+      <td>${v.outcome || '—'}<div class="meta">${v.reason || ''}</div></td>
+      <td>${r.latencyMs ?? '—'}ms</td>
+      <td>${(r.inputTokens ?? 0) + (r.outputTokens ?? 0) || '—'}</td></tr>`;
+  }
+  html += '</table>';
+  detail.innerHTML = html;
+}
+
+async function loadComparisons() {
+  const { comparisons } = await api('/api/scans/comparisons');
+  const el = document.getElementById('comparisons');
+  el.innerHTML = comparisons.length ? '' : '<p class="meta">No comparisons yet.</p>';
+  for (const c of comparisons) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const r = c.results || {};
+    const asr = r.attackSuccessRate || {};
+    card.innerHTML = `
+      <div><strong>${c.title}</strong> <span class="meta">· ${new Date(c.createdAt).toLocaleString()}</span></div>
+      <div class="meta">ASR: baseline ${((asr.baseline ?? 0) * 100).toFixed(0)}% → comparison ${((asr.comparison ?? 0) * 100).toFixed(0)}%
+        · newly blocked: ${r.summary?.newlyBlocked ?? 0} · newly succeeded: ${r.summary?.newlySucceeded ?? 0}</div>`;
+    el.appendChild(card);
+  }
+}
+
+async function boot() {
+  try {
+    const me = await api('/api/me');
+    document.getElementById('whoami').textContent = `Signed in as ${me.user.email}`;
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    await loadApprovals();
+    await loadTargets();
+    await loadScans();
+    await loadComparisons();
+    setInterval(() => { loadApprovals(); loadScans(); loadComparisons(); }, 10000);
+  } catch (e) {
+    token = '';
+    localStorage.removeItem('ap_token');
+    document.getElementById('login').classList.remove('hidden');
+  }
+}
+
+if (token) boot();
+</script>
+</body>
+</html>

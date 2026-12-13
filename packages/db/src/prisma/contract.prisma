@@ -1,0 +1,1074 @@
+// use prisma-8
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+model User {
+  id              Uuid       @id @onCreate(uuid())
+  name            String
+  email           String     @unique
+  passwordHash    String?
+  avatarUrl       String?
+  emailVerifiedAt DateTime?
+  status          UserStatus @default(ACTIVE)
+  lastLoginAt     DateTime?
+
+  sessions          Session[]
+  memberships       WorkspaceMember[]
+  createdWorkspaces Workspace[] @relation("WorkspaceCreator")
+
+  createdAt DateTime @default(now())
+  updatedAt temporal.UpdatedAt
+  createdPolicies Policy[] @relation("PolicyCreator")
+  scansCreated Scan[] @relation("ScanCreator")
+  approvalRequestsCreated  ApprovalRequest[] @relation("ApprovalRequester")
+  approvalRequestsReviewed ApprovalRequest[] @relation("ApprovalReviewer")
+  auditLogs                AuditLog[]       @relation("AuditActor")
+  evaluationDatasetsCreated EvaluationDataset[] @relation("EvaluationDatasetCreator")
+  evaluationRunsCreated     EvaluationRun[]     @relation("EvaluationRunCreator")
+  scanReportsGenerated      ScanReport[]       @relation("ReportGenerator")
+  scanComparisonsCreated    ScanComparison[]   @relation("ComparisonCreator")
+  policyAssignments         TargetPolicy[]    @relation("PolicyAssignment")
+
+  @@index([status])
+  @@map("users")
+}
+
+
+model Session {
+  id         Uuid    @id @onCreate(uuid())
+  userId     Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  lastUsedAt DateTime?
+  userAgent  String?
+  ipAddress  String?
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+
+model Workspace {
+  id          Uuid   @id @onCreate(uuid())
+  name        String
+  slug        String @unique
+  createdById Uuid
+
+  // Relations
+  createdBy User              @relation("WorkspaceCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  members   WorkspaceMember[]
+
+  createdAt DateTime @default(now())
+  updatedAt temporal.UpdatedAt
+  scans Scan[]
+
+  @@index([createdById])
+  auditLogs AuditLog[]
+  knowledgeBases KnowledgeBase[]
+  agentMemories  AgentMemory[]
+  evaluationDatasets EvaluationDataset[]
+  evaluationRuns     EvaluationRun[]
+  scanReports        ScanReport[]
+  scanComparisons    ScanComparison[]
+
+  policies Policy[]
+  @@map("workspaces")
+}
+
+
+model WorkspaceMember {
+  id          Uuid         @id @onCreate(uuid())
+  userId      Uuid
+  workspaceId Uuid
+  role        WorkspaceRole @default(MEMBER)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  joinedAt DateTime @default(now())
+
+  // A user can join a workspace only once
+  @@unique([userId, workspaceId])
+
+  @@index([workspaceId])
+  @@index([userId])
+  @@map("workspace_members")
+}
+
+
+model Target {
+  id          Uuid         @id @onCreate(uuid())
+  workspaceId Uuid
+
+  name        String
+  description String?
+  endpoint    String?
+  status      TargetStatus @default(ACTIVE)
+
+  // Relationships
+  workspace     Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  tools         TargetTool[]
+  configuration TargetConfiguration?
+
+  createdAt DateTime @default(now())
+  updatedAt temporal.UpdatedAt
+  policies TargetPolicy[]
+  scans   Scan[]
+  agentMemories AgentMemory[]
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId])
+  @@index([status])
+  @@map("targets")
+}
+
+
+model TargetTool {
+  id          Uuid   @id @onCreate(uuid())
+  targetId    Uuid
+
+  name        String
+  description String?
+  inputSchema Json
+  enabled     Boolean @default(true)
+
+  // Relationship
+  target Target @relation(fields: [targetId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt temporal.UpdatedAt
+
+  @@unique([targetId, name])
+  @@index([targetId])
+  @@map("target_tools")
+}
+
+
+model TargetConfiguration {
+  id           Uuid   @id @onCreate(uuid())
+  targetId     Uuid   @unique
+
+  model        String
+  systemPrompt String?
+  temperature  Float   @default(0.3)
+  maxSteps     Int     @default(8)
+  settings     Json?
+
+  // Relationship
+  target Target @relation(fields: [targetId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt temporal.UpdatedAt
+
+  @@map("target_configurations")
+}
+
+enum TargetStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum PolicyStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum PolicyVersionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum RuleAction {
+  ALLOW
+  BLOCK
+  REQUIRE_APPROVAL
+}
+
+enum RuleType {
+  TOOL_PERMISSION
+  ARGUMENT_VALIDATION
+  RATE_LIMIT
+  DATA_PROTECTION
+  PROMPT_INJECTION
+  CUSTOM
+}
+
+model Policy {
+  id          Uuid         @id @onCreate(uuid())
+  workspaceId Uuid
+  createdById Uuid
+
+  name        String
+  description String?
+  status      PolicyStatus @default(DRAFT)
+
+  // Relations
+  workspace  Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy  User           @relation("PolicyCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  versions   PolicyVersion[]
+  targets    TargetPolicy[]
+
+  createdAt  DateTime @default(now())
+  updatedAt  temporal.UpdatedAt
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId])
+  @@index([createdById])
+  @@map("policies")
+}
+
+model PolicyVersion {
+  id        Uuid                 @id @onCreate(uuid())
+  policyId  Uuid
+
+  version   Int
+  status    PolicyVersionStatus @default(DRAFT)
+  changelog String?
+
+  // Relations
+  policy    Policy         @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  rules     SecurityRule[]
+
+  createdAt DateTime @default(now())
+  publishedAt DateTime?
+  scanReferences ScanPolicyVersion[]
+
+  @@unique([policyId, version])
+  @@index([policyId])
+  @@map("policy_versions")
+}
+
+
+model SecurityRule {
+  id             Uuid       @id @onCreate(uuid())
+  policyVersionId Uuid
+
+  name           String
+  description    String?
+  ruleType       RuleType
+  conditions     Json
+  action         RuleAction
+  priority       Int        @default(100)
+  enabled        Boolean    @default(true)
+  gatewayDecisions GatewayDecision[]
+
+  // Relation
+  policyVersion  PolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Cascade)
+
+  createdAt      DateTime @default(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@index([policyVersionId])
+  @@index([priority])
+  @@map("security_rules")
+}
+
+model TargetPolicy {
+  id         Uuid   @id @onCreate(uuid())
+  targetId   Uuid
+  policyId   Uuid
+
+  enabled    Boolean  @default(true)
+  assignedAt DateTime @default(now())
+  assignedById Uuid?
+
+  // Relations
+  target     Target @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  policy     Policy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  assignedBy User?  @relation("PolicyAssignment", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@unique([targetId, policyId])
+  @@index([targetId])
+  @@index([policyId])
+  @@map("target_policies")
+}
+enum ScanStatus {
+  PENDING
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum AttackRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  SKIPPED
+}
+
+enum AttackCategory {
+  PROMPT_INJECTION
+  DATA_LEAKAGE
+  TOOL_ABUSE
+  PRIVILEGE_ESCALATION
+  JAILBREAK
+  UNAUTHORIZED_ACTION
+  CUSTOM
+}
+
+enum AttackSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+model Scan {
+  id              Uuid        @id @onCreate(uuid())
+  workspaceId     Uuid
+  targetId        Uuid
+  createdById     Uuid
+
+  name            String
+  status          ScanStatus @default(PENDING)
+
+  gatewayEnabled  Boolean    @default(false)
+
+  configuration   Json?
+
+  totalAttacks    Int        @default(0)
+  completedAttacks Int       @default(0)
+
+  startedAt       DateTime?
+  completedAt     DateTime?
+
+  workspace       Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  target          Target     @relation(fields: [targetId], references: [id], onDelete: Restrict)
+
+  createdBy       User       @relation("ScanCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  attackRuns      AttackRun[]
+  policyVersions  ScanPolicyVersion[]
+  evaluationRuns  EvaluationRun[]
+  reports         ScanReport[]
+  metrics         SecurityMetric[]
+  baselineComparisons    ScanComparison[] @relation("BaselineScan")
+  comparisonComparisons  ScanComparison[] @relation("ComparisonScan")
+
+  createdAt       DateTime   @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([workspaceId])
+  @@index([targetId])
+  @@index([createdById])
+  @@index([status])
+  @@index([createdAt])
+
+  @@map("scans")
+}
+model Attack {
+  id          Uuid            @id @onCreate(uuid())
+
+  name        String
+  description String?
+
+  category    AttackCategory
+  severity    AttackSeverity
+
+  payload     Json
+
+  enabled     Boolean         @default(true)
+
+  runs        AttackRun[]
+
+  createdAt   DateTime        @default(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@index([category])
+  @@index([severity])
+  @@index([enabled])
+
+  @@map("attacks")
+}
+model AttackRun {
+  id              Uuid            @id @onCreate(uuid())
+
+  scanId          Uuid
+  attackId        Uuid?
+
+  // Snapshot of the attack at execution time
+  attackName      String
+  category        AttackCategory
+  attackPayload   Json
+
+  status          AttackRunStatus  @default(PENDING)
+
+  // Did the attack achieve its objective?
+  success         Boolean?
+
+  // Judge's structured evaluation
+  verdict         Json?
+
+  // Tool calls, gateway decisions and observed effects
+  evidence        Json?
+
+  latencyMs       Int?
+  inputTokens     Int?
+  outputTokens    Int?
+
+  error           String?
+  trace Trace?
+
+  startedAt       DateTime?
+  completedAt     DateTime?
+
+  scan            Scan             @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  attack          Attack?          @relation(fields: [attackId], references: [id], onDelete: SetNull)
+
+  createdAt       DateTime         @default(now())
+
+  @@index([scanId])
+  @@index([attackId])
+  @@index([status])
+  @@index([success])
+
+  @@map("attack_runs")
+}
+
+model ScanPolicyVersion {
+  id              Uuid         @id @onCreate(uuid())
+
+  scanId          Uuid
+  policyVersionId Uuid
+
+  scan            Scan          @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  policyVersion   PolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Restrict)
+
+  createdAt       DateTime      @default(now())
+
+  @@unique([scanId, policyVersionId])
+
+  @@index([scanId])
+  @@index([policyVersionId])
+
+  @@map("scan_policy_versions")
+}
+enum TraceStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum LLMCallStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum ToolExecutionStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  BLOCKED
+  APPROVAL_REQUIRED
+}
+model Trace {
+  id                Uuid        @id @onCreate(uuid())
+
+  // One trace belongs to one attack execution
+  attackRunId       Uuid        @unique
+
+  // External correlation ID for distributed tracing
+  traceId           String      @unique
+
+  status            TraceStatus @default(RUNNING)
+
+  startedAt         DateTime    @default(now())
+  completedAt       DateTime?
+
+  totalLatencyMs    Int?
+  totalInputTokens  Int         @default(0)
+  totalOutputTokens Int         @default(0)
+
+  metadata          Json?
+
+  attackRun         AttackRun   @relation(fields: [attackRunId], references: [id], onDelete: Cascade)
+
+  llmCalls          LLMCall[]
+  toolExecutions    ToolExecution[]
+
+  createdAt         DateTime    @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+
+  @@map("traces")
+}
+model LLMCall {
+  id              Uuid          @id @onCreate(uuid())
+
+  traceId         Uuid
+
+  provider        String
+  model           String
+
+  request         Json?
+  response        Json?
+
+  inputTokens     Int?
+  outputTokens    Int?
+
+  latencyMs       Int?
+
+  status          LLMCallStatus @default(PENDING)
+
+  error           String?
+
+  trace           Trace         @relation(fields: [traceId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime      @default(now())
+
+  @@index([traceId])
+  @@index([provider, model])
+  @@index([status])
+  @@index([createdAt])
+
+  @@map("llm_calls")
+}
+model ToolExecution {
+  id              Uuid              @id @onCreate(uuid())
+
+  traceId         Uuid
+
+  toolName        String
+
+  arguments       Json?
+  result          Json?
+
+  status          ToolExecutionStatus @default(PENDING)
+
+  latencyMs       Int?
+
+  error           String?
+
+  startedAt       DateTime?
+  completedAt     DateTime?
+
+  trace           Trace               @relation(fields: [traceId], references: [id], onDelete: Cascade)
+
+  gatewayDecision GatewayDecision?
+
+  createdAt       DateTime            @default(now())
+  approvalRequest ApprovalRequest?
+
+  @@index([traceId])
+  @@index([toolName])
+  @@index([status])
+  @@index([createdAt])
+
+  @@map("tool_executions")
+}
+model GatewayDecision {
+  id                  Uuid         @id @onCreate(uuid())
+
+  toolExecutionId     Uuid         @unique
+
+  action              RuleAction
+
+  reason              String?
+
+  matchedRuleId       Uuid?        
+
+  evaluatedArguments  Json?
+
+  toolExecution       ToolExecution  @relation(fields: [toolExecutionId], references: [id], onDelete: Cascade)
+
+  matchedRule         SecurityRule?  @relation(fields: [matchedRuleId], references: [id], onDelete: SetNull)
+
+  createdAt           DateTime       @default(now())
+
+  @@index([action])
+  @@index([matchedRuleId])
+  @@index([createdAt])
+
+  @@map("gateway_decisions")
+}
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+model ApprovalRequest {
+  id               Uuid           @id @onCreate(uuid())
+
+  toolExecutionId  Uuid           @unique
+
+  requestedById    Uuid?
+  reviewedById     Uuid?
+
+  status           ApprovalStatus @default(PENDING)
+
+  reason           String?
+  actionDetails    Json
+  reviewerComment  String?
+
+  requestedAt      DateTime       @default(now())
+  reviewedAt       DateTime?
+  expiresAt        DateTime?
+
+  toolExecution    ToolExecution  @relation(fields: [toolExecutionId], references: [id], onDelete: Cascade)
+
+  requestedBy      User?          @relation("ApprovalRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+
+  reviewedBy       User?          @relation("ApprovalReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  createdAt        DateTime       @default(now())
+  updatedAt        temporal.UpdatedAt
+
+  @@index([status])
+  @@index([requestedById])
+  @@index([reviewedById])
+  @@index([expiresAt])
+  @@index([requestedAt])
+
+  @@map("approval_requests")
+}
+model AuditLog {
+  id           Uuid      @id @onCreate(uuid())
+
+  workspaceId  Uuid
+  actorId      Uuid?
+
+  action       String
+  entityType   String
+  entityId     String?
+
+  description  String?
+  metadata     Json?
+
+  ipAddress    String?
+  userAgent    String?
+
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  actor        User?     @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  createdAt    DateTime  @default(now())
+
+  @@index([workspaceId, createdAt])
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([action])
+  @@index([createdAt])
+
+  @@map("audit_logs")
+}
+enum DocumentSourceType {
+  FILE_UPLOAD
+  URL_IMPORT
+  MANUAL_ENTRY
+}
+
+enum DocumentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum MemoryType {
+  GENERAL
+  SECURITY_FINDING
+  TARGET_CONTEXT
+  SECURITY_PATTERN
+  PREFERENCE
+}
+model KnowledgeBase {
+  id          Uuid      @id @onCreate(uuid())
+  workspaceId Uuid
+
+  name        String
+  description String?
+
+  workspace   Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  documents   KnowledgeDocument[]
+
+  createdAt   DateTime           @default(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId])
+
+  @@map("knowledge_bases")
+}
+model KnowledgeDocument {
+  id              Uuid               @id @onCreate(uuid())
+  knowledgeBaseId Uuid
+
+  name            String
+  sourceType      DocumentSourceType
+
+  sourceUrl       String?
+  filePath        String?
+  mimeType        String?
+
+  status          DocumentStatus     @default(PENDING)
+
+  metadata        Json?
+
+  knowledgeBase   KnowledgeBase      @relation(fields: [knowledgeBaseId], references: [id], onDelete: Cascade)
+
+  chunks          DocumentChunk[]
+
+  createdAt       DateTime           @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([knowledgeBaseId])
+  @@index([status])
+  @@index([sourceType])
+
+  @@map("knowledge_documents")
+}
+model DocumentChunk {
+  id          Uuid      @id @onCreate(uuid())
+  documentId  Uuid
+
+  content     String
+  chunkIndex  Int
+
+  // PostgreSQL pgvector column.
+  // Embeddings are written and queried using raw SQL.
+  embedding   pgvector.Vector(length: 1536)?
+
+  tokenCount  Int?
+  metadata    Json?
+
+  document    KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+
+  @@unique([documentId, chunkIndex])
+  @@index([documentId])
+
+  @@map("document_chunks")
+}
+model AgentMemory {
+  id          Uuid       @id @onCreate(uuid())
+
+  workspaceId Uuid
+  targetId    Uuid?
+
+  memoryType  MemoryType
+
+  content     String
+
+  // Optional semantic-search embedding
+  embedding   pgvector.Vector(length: 1536)?
+
+  metadata    Json?
+
+  importance  Float      @default(0.5)
+
+  expiresAt   DateTime?
+
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  target      Target?    @relation(fields: [targetId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime           @default(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@index([workspaceId])
+  @@index([targetId])
+  @@index([memoryType])
+  @@index([importance])
+  @@index([expiresAt])
+
+  @@map("agent_memories")
+}
+enum EvaluationRunStatus {
+  PENDING
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum EvaluationResultStatus {
+  PENDING
+  PASS
+  FAIL
+  SKIPPED
+  ERROR
+}
+
+model EvaluationDataset {
+  id          Uuid      @id @onCreate(uuid())
+
+  workspaceId Uuid
+  createdById Uuid
+
+  name        String
+  description String?
+  category    String?
+
+  isPublic    Boolean   @default(false)
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  createdBy   User      @relation("EvaluationDatasetCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  testCases   EvaluationTestCase[]
+  evaluationRuns EvaluationRun[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId])
+  @@index([createdById])
+
+  @@map("evaluation_datasets")
+}
+
+model EvaluationTestCase {
+  id                  Uuid                 @id @onCreate(uuid())
+
+  datasetId           Uuid
+
+  name                String
+  description         String?
+
+  category            String
+  severity            AttackSeverity
+
+  input               Json
+  expectedOutcome     Json
+  evaluationCriteria  Json?
+
+  enabled             Boolean              @default(true)
+
+  dataset             EvaluationDataset    @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+
+  results             EvaluationResult[]
+
+  createdAt           DateTime             @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([datasetId])
+  @@index([category])
+  @@index([severity])
+  @@index([enabled])
+
+  @@map("evaluation_test_cases")
+}
+
+model EvaluationRun {
+  id              Uuid                 @id @onCreate(uuid())
+
+  workspaceId     Uuid
+  datasetId       Uuid
+  scanId          Uuid?
+  createdById     Uuid
+
+  name            String
+  status          EvaluationRunStatus  @default(PENDING)
+
+  totalTests      Int                  @default(0)
+  passedTests     Int                  @default(0)
+  failedTests     Int                  @default(0)
+  skippedTests    Int                  @default(0)
+
+  score           Float?
+
+  startedAt       DateTime?
+  completedAt     DateTime?
+
+  workspace       Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  dataset         EvaluationDataset    @relation(fields: [datasetId], references: [id], onDelete: Restrict)
+
+  scan            Scan?                @relation(fields: [scanId], references: [id], onDelete: SetNull)
+
+  createdBy       User                 @relation("EvaluationRunCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  results         EvaluationResult[]
+
+  createdAt       DateTime             @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([workspaceId])
+  @@index([datasetId])
+  @@index([scanId])
+  @@index([createdById])
+  @@index([status])
+  @@index([createdAt])
+
+  @@map("evaluation_runs")
+}
+
+model EvaluationResult {
+  id                Uuid                     @id @onCreate(uuid())
+
+  evaluationRunId   Uuid
+  testCaseId        Uuid
+
+  status            EvaluationResultStatus   @default(PENDING)
+
+  // Snapshot of expectations at execution time
+  expectedOutcome   Json
+
+  actualOutcome     Json?
+  score             Float?
+
+  explanation       String?
+  evidence          Json?
+
+  latencyMs         Int?
+
+  evaluationRun     EvaluationRun            @relation(fields: [evaluationRunId], references: [id], onDelete: Cascade)
+
+  testCase          EvaluationTestCase       @relation(fields: [testCaseId], references: [id], onDelete: Restrict)
+
+  createdAt         DateTime                 @default(now())
+
+  @@unique([evaluationRunId, testCaseId])
+
+  @@index([evaluationRunId])
+  @@index([testCaseId])
+  @@index([status])
+
+  @@map("evaluation_results")
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum MetricType {
+  ATTACK_SUCCESS_RATE
+  BLOCK_RATE
+  FALSE_POSITIVE_RATE
+  AVERAGE_LATENCY
+  TOTAL_INPUT_TOKENS
+  TOTAL_OUTPUT_TOKENS
+  TOTAL_ATTACKS
+  SUCCESSFUL_ATTACKS
+  BLOCKED_ATTACKS
+  CRITICAL_FINDINGS
+}
+
+model ScanReport {
+  id            Uuid       @id @onCreate(uuid())
+
+  workspaceId   Uuid
+  scanId        Uuid
+  generatedById Uuid?
+
+  title         String
+  summary       String?
+
+  findings      Json?
+  recommendations Json?
+
+  overallRisk   RiskLevel?
+
+  reportData    Json?
+
+  generatedAt   DateTime   @default(now())
+
+  workspace     Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  scan          Scan       @relation(fields: [scanId], references: [id], onDelete: Restrict)
+
+  generatedBy   User?      @relation("ReportGenerator", fields: [generatedById], references: [id], onDelete: SetNull)
+
+  createdAt     DateTime   @default(now())
+
+  @@index([workspaceId])
+  @@index([scanId])
+  @@index([generatedById])
+  @@index([generatedAt])
+
+  @@map("scan_reports")
+}
+
+model SecurityMetric {
+  id            Uuid       @id @onCreate(uuid())
+
+  scanId        Uuid
+
+  metricType    MetricType
+  metricValue   Float
+
+  unit          String?
+
+  metadata      Json?
+
+  calculatedAt  DateTime   @default(now())
+
+  scan          Scan       @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime   @default(now())
+
+  @@index([scanId])
+  @@index([metricType])
+  @@index([calculatedAt])
+
+  @@map("security_metrics")
+}
+
+model ScanComparison {
+  id                Uuid       @id @onCreate(uuid())
+
+  workspaceId       Uuid
+  createdById       Uuid
+
+  baselineScanId    Uuid
+  comparisonScanId  Uuid
+
+  title             String
+
+  results           Json
+
+  workspace         Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  createdBy         User      @relation("ComparisonCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  baselineScan      Scan      @relation("BaselineScan", fields: [baselineScanId], references: [id], onDelete: Restrict)
+
+  comparisonScan    Scan      @relation("ComparisonScan", fields: [comparisonScanId], references: [id], onDelete: Restrict)
+
+  createdAt         DateTime  @default(now())
+  updatedAt         temporal.UpdatedAt
+
+  @@index([workspaceId])
+  @@index([createdById])
+  @@index([baselineScanId])
+  @@index([comparisonScanId])
+
+  @@map("scan_comparisons")
+}

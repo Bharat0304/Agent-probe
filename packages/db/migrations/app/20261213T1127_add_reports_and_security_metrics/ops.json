@@ -1,0 +1,1093 @@
+[
+  {
+    "id": "table.scan_comparisons",
+    "label": "Create table \"scan_comparisons\"",
+    "summary": "Creates table \"scan_comparisons\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "scan_comparisons"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"scan_comparisons\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_comparisons\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"scan_comparisons\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"scan_comparisons\"",
+        "sql": "CREATE TABLE \"public\".\"scan_comparisons\" (\n  \"baselineScanId\" uuid NOT NULL,\n  \"comparisonScanId\" uuid NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"results\" json NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"workspaceId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"scan_comparisons\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_comparisons\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"scan_comparisons\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.scan_reports",
+    "label": "Create table \"scan_reports\"",
+    "summary": "Creates table \"scan_reports\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "scan_reports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"scan_reports\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_reports\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"scan_reports\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"scan_reports\"",
+        "sql": "CREATE TABLE \"public\".\"scan_reports\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"findings\" json,\n  \"generatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"generatedById\" uuid,\n  \"id\" uuid NOT NULL,\n  \"overallRisk\" text,\n  \"recommendations\" json,\n  \"reportData\" json,\n  \"scanId\" uuid NOT NULL,\n  \"summary\" text,\n  \"title\" text NOT NULL,\n  \"workspaceId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"scan_reports_overallRisk_check_26b364d9\" CHECK (\"overallRisk\" IN ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"scan_reports\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_reports\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"scan_reports\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.security_metrics",
+    "label": "Create table \"security_metrics\"",
+    "summary": "Creates table \"security_metrics\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "security_metrics"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"security_metrics\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"security_metrics\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"security_metrics\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"security_metrics\"",
+        "sql": "CREATE TABLE \"public\".\"security_metrics\" (\n  \"calculatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"metadata\" json,\n  \"metricType\" text NOT NULL,\n  \"metricValue\" float8 NOT NULL,\n  \"scanId\" uuid NOT NULL,\n  \"unit\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"security_metrics_metricType_check_66db79ae\" CHECK (\"metricType\" IN ('ATTACK_SUCCESS_RATE', 'BLOCK_RATE', 'FALSE_POSITIVE_RATE', 'AVERAGE_LATENCY', 'TOTAL_INPUT_TOKENS', 'TOTAL_OUTPUT_TOKENS', 'TOTAL_ATTACKS', 'SUCCESSFUL_ATTACKS', 'BLOCKED_ATTACKS', 'CRITICAL_FINDINGS'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"security_metrics\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"security_metrics\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"security_metrics\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.scan_comparisons.scan_comparisons_baselineScanId_idx_f864cf8c",
+    "label": "Create index \"scan_comparisons_baselineScanId_idx_f864cf8c\" on \"scan_comparisons\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scan_comparisons_baselineScanId_idx_f864cf8c",
+        "table": "scan_comparisons"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scan_comparisons_baselineScanId_idx_f864cf8c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_comparisons_baselineScanId_idx_f864cf8c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scan_comparisons_baselineScanId_idx_f864cf8c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scan_comparisons_baselineScanId_idx_f864cf8c\"",
+        "sql": "CREATE INDEX \"scan_comparisons_baselineScanId_idx_f864cf8c\" ON \"public\".\"scan_comparisons\" (\"baselineScanId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scan_comparisons_baselineScanId_idx_f864cf8c\" exists on \"scan_comparisons\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_comparisons_baselineScanId_idx_f864cf8c\"",
+          "i",
+          "I",
+          "\"public\".\"scan_comparisons\"",
+          "btree",
+          "[\"baselineScanId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scan_comparisons.scan_comparisons_comparisonScanId_idx_69db7235",
+    "label": "Create index \"scan_comparisons_comparisonScanId_idx_69db7235\" on \"scan_comparisons\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scan_comparisons_comparisonScanId_idx_69db7235",
+        "table": "scan_comparisons"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scan_comparisons_comparisonScanId_idx_69db7235\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_comparisons_comparisonScanId_idx_69db7235\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scan_comparisons_comparisonScanId_idx_69db7235\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scan_comparisons_comparisonScanId_idx_69db7235\"",
+        "sql": "CREATE INDEX \"scan_comparisons_comparisonScanId_idx_69db7235\" ON \"public\".\"scan_comparisons\" (\"comparisonScanId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scan_comparisons_comparisonScanId_idx_69db7235\" exists on \"scan_comparisons\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_comparisons_comparisonScanId_idx_69db7235\"",
+          "i",
+          "I",
+          "\"public\".\"scan_comparisons\"",
+          "btree",
+          "[\"comparisonScanId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scan_comparisons.scan_comparisons_createdById_idx_8bf640ed",
+    "label": "Create index \"scan_comparisons_createdById_idx_8bf640ed\" on \"scan_comparisons\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scan_comparisons_createdById_idx_8bf640ed",
+        "table": "scan_comparisons"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scan_comparisons_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_comparisons_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scan_comparisons_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scan_comparisons_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"scan_comparisons_createdById_idx_8bf640ed\" ON \"public\".\"scan_comparisons\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scan_comparisons_createdById_idx_8bf640ed\" exists on \"scan_comparisons\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_comparisons_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"scan_comparisons\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scan_comparisons.scan_comparisons_workspaceId_idx_ba65f874",
+    "label": "Create index \"scan_comparisons_workspaceId_idx_ba65f874\" on \"scan_comparisons\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scan_comparisons_workspaceId_idx_ba65f874",
+        "table": "scan_comparisons"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scan_comparisons_workspaceId_idx_ba65f874\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_comparisons_workspaceId_idx_ba65f874\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scan_comparisons_workspaceId_idx_ba65f874\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scan_comparisons_workspaceId_idx_ba65f874\"",
+        "sql": "CREATE INDEX \"scan_comparisons_workspaceId_idx_ba65f874\" ON \"public\".\"scan_comparisons\" (\"workspaceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scan_comparisons_workspaceId_idx_ba65f874\" exists on \"scan_comparisons\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_comparisons_workspaceId_idx_ba65f874\"",
+          "i",
+          "I",
+          "\"public\".\"scan_comparisons\"",
+          "btree",
+          "[\"workspaceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scan_reports.scan_reports_generatedAt_idx_e7b51294",
+    "label": "Create index \"scan_reports_generatedAt_idx_e7b51294\" on \"scan_reports\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scan_reports_generatedAt_idx_e7b51294",
+        "table": "scan_reports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scan_reports_generatedAt_idx_e7b51294\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_reports_generatedAt_idx_e7b51294\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scan_reports_generatedAt_idx_e7b51294\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scan_reports_generatedAt_idx_e7b51294\"",
+        "sql": "CREATE INDEX \"scan_reports_generatedAt_idx_e7b51294\" ON \"public\".\"scan_reports\" (\"generatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scan_reports_generatedAt_idx_e7b51294\" exists on \"scan_reports\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_reports_generatedAt_idx_e7b51294\"",
+          "i",
+          "I",
+          "\"public\".\"scan_reports\"",
+          "btree",
+          "[\"generatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scan_reports.scan_reports_generatedById_idx_d83f6a87",
+    "label": "Create index \"scan_reports_generatedById_idx_d83f6a87\" on \"scan_reports\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scan_reports_generatedById_idx_d83f6a87",
+        "table": "scan_reports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scan_reports_generatedById_idx_d83f6a87\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_reports_generatedById_idx_d83f6a87\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scan_reports_generatedById_idx_d83f6a87\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scan_reports_generatedById_idx_d83f6a87\"",
+        "sql": "CREATE INDEX \"scan_reports_generatedById_idx_d83f6a87\" ON \"public\".\"scan_reports\" (\"generatedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scan_reports_generatedById_idx_d83f6a87\" exists on \"scan_reports\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_reports_generatedById_idx_d83f6a87\"",
+          "i",
+          "I",
+          "\"public\".\"scan_reports\"",
+          "btree",
+          "[\"generatedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scan_reports.scan_reports_scanId_idx_7c201901",
+    "label": "Create index \"scan_reports_scanId_idx_7c201901\" on \"scan_reports\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scan_reports_scanId_idx_7c201901",
+        "table": "scan_reports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scan_reports_scanId_idx_7c201901\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_reports_scanId_idx_7c201901\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scan_reports_scanId_idx_7c201901\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scan_reports_scanId_idx_7c201901\"",
+        "sql": "CREATE INDEX \"scan_reports_scanId_idx_7c201901\" ON \"public\".\"scan_reports\" (\"scanId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scan_reports_scanId_idx_7c201901\" exists on \"scan_reports\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_reports_scanId_idx_7c201901\"",
+          "i",
+          "I",
+          "\"public\".\"scan_reports\"",
+          "btree",
+          "[\"scanId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.scan_reports.scan_reports_workspaceId_idx_ba65f874",
+    "label": "Create index \"scan_reports_workspaceId_idx_ba65f874\" on \"scan_reports\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "scan_reports_workspaceId_idx_ba65f874",
+        "table": "scan_reports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"scan_reports_workspaceId_idx_ba65f874\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scan_reports_workspaceId_idx_ba65f874\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"scan_reports_workspaceId_idx_ba65f874\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"scan_reports_workspaceId_idx_ba65f874\"",
+        "sql": "CREATE INDEX \"scan_reports_workspaceId_idx_ba65f874\" ON \"public\".\"scan_reports\" (\"workspaceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"scan_reports_workspaceId_idx_ba65f874\" exists on \"scan_reports\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"scan_reports_workspaceId_idx_ba65f874\"",
+          "i",
+          "I",
+          "\"public\".\"scan_reports\"",
+          "btree",
+          "[\"workspaceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.security_metrics.security_metrics_calculatedAt_idx_dc57e27b",
+    "label": "Create index \"security_metrics_calculatedAt_idx_dc57e27b\" on \"security_metrics\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "security_metrics_calculatedAt_idx_dc57e27b",
+        "table": "security_metrics"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"security_metrics_calculatedAt_idx_dc57e27b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"security_metrics_calculatedAt_idx_dc57e27b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"security_metrics_calculatedAt_idx_dc57e27b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"security_metrics_calculatedAt_idx_dc57e27b\"",
+        "sql": "CREATE INDEX \"security_metrics_calculatedAt_idx_dc57e27b\" ON \"public\".\"security_metrics\" (\"calculatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"security_metrics_calculatedAt_idx_dc57e27b\" exists on \"security_metrics\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"security_metrics_calculatedAt_idx_dc57e27b\"",
+          "i",
+          "I",
+          "\"public\".\"security_metrics\"",
+          "btree",
+          "[\"calculatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.security_metrics.security_metrics_metricType_idx_5990ec15",
+    "label": "Create index \"security_metrics_metricType_idx_5990ec15\" on \"security_metrics\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "security_metrics_metricType_idx_5990ec15",
+        "table": "security_metrics"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"security_metrics_metricType_idx_5990ec15\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"security_metrics_metricType_idx_5990ec15\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"security_metrics_metricType_idx_5990ec15\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"security_metrics_metricType_idx_5990ec15\"",
+        "sql": "CREATE INDEX \"security_metrics_metricType_idx_5990ec15\" ON \"public\".\"security_metrics\" (\"metricType\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"security_metrics_metricType_idx_5990ec15\" exists on \"security_metrics\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"security_metrics_metricType_idx_5990ec15\"",
+          "i",
+          "I",
+          "\"public\".\"security_metrics\"",
+          "btree",
+          "[\"metricType\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.security_metrics.security_metrics_scanId_idx_7c201901",
+    "label": "Create index \"security_metrics_scanId_idx_7c201901\" on \"security_metrics\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "security_metrics_scanId_idx_7c201901",
+        "table": "security_metrics"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"security_metrics_scanId_idx_7c201901\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"security_metrics_scanId_idx_7c201901\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"security_metrics_scanId_idx_7c201901\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"security_metrics_scanId_idx_7c201901\"",
+        "sql": "CREATE INDEX \"security_metrics_scanId_idx_7c201901\" ON \"public\".\"security_metrics\" (\"scanId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"security_metrics_scanId_idx_7c201901\" exists on \"security_metrics\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"security_metrics_scanId_idx_7c201901\"",
+          "i",
+          "I",
+          "\"public\".\"security_metrics\"",
+          "btree",
+          "[\"scanId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scan_comparisons.scan_comparisons_baselineScanId_fkey",
+    "label": "Add foreign key \"scan_comparisons_baselineScanId_fkey\" on \"scan_comparisons\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "scan_comparisons_baselineScanId_fkey",
+        "table": "scan_comparisons"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"scan_comparisons_baselineScanId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scan_comparisons_baselineScanId_fkey",
+          "public",
+          "\"public\".\"scan_comparisons\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"scan_comparisons_baselineScanId_fkey\" on \"scan_comparisons\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"scan_comparisons_baselineScanId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"scan_comparisons\"\nADD CONSTRAINT \"scan_comparisons_baselineScanId_fkey\"\nFOREIGN KEY (\"baselineScanId\")\nREFERENCES \"public\".\"scans\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"scan_comparisons_baselineScanId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "scan_comparisons_baselineScanId_fkey",
+          "public",
+          "\"public\".\"scan_comparisons\"",
+          "f",
+          "[\"baselineScanId\"]",
+          "\"public\".\"scans\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scan_comparisons.scan_comparisons_comparisonScanId_fkey",
+    "label": "Add foreign key \"scan_comparisons_comparisonScanId_fkey\" on \"scan_comparisons\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "scan_comparisons_comparisonScanId_fkey",
+        "table": "scan_comparisons"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"scan_comparisons_comparisonScanId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scan_comparisons_comparisonScanId_fkey",
+          "public",
+          "\"public\".\"scan_comparisons\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"scan_comparisons_comparisonScanId_fkey\" on \"scan_comparisons\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"scan_comparisons_comparisonScanId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"scan_comparisons\"\nADD CONSTRAINT \"scan_comparisons_comparisonScanId_fkey\"\nFOREIGN KEY (\"comparisonScanId\")\nREFERENCES \"public\".\"scans\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"scan_comparisons_comparisonScanId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "scan_comparisons_comparisonScanId_fkey",
+          "public",
+          "\"public\".\"scan_comparisons\"",
+          "f",
+          "[\"comparisonScanId\"]",
+          "\"public\".\"scans\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scan_comparisons.scan_comparisons_createdById_fkey",
+    "label": "Add foreign key \"scan_comparisons_createdById_fkey\" on \"scan_comparisons\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "scan_comparisons_createdById_fkey",
+        "table": "scan_comparisons"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"scan_comparisons_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scan_comparisons_createdById_fkey",
+          "public",
+          "\"public\".\"scan_comparisons\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"scan_comparisons_createdById_fkey\" on \"scan_comparisons\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"scan_comparisons_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"scan_comparisons\"\nADD CONSTRAINT \"scan_comparisons_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"scan_comparisons_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "scan_comparisons_createdById_fkey",
+          "public",
+          "\"public\".\"scan_comparisons\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scan_comparisons.scan_comparisons_workspaceId_fkey",
+    "label": "Add foreign key \"scan_comparisons_workspaceId_fkey\" on \"scan_comparisons\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "scan_comparisons_workspaceId_fkey",
+        "table": "scan_comparisons"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"scan_comparisons_workspaceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scan_comparisons_workspaceId_fkey",
+          "public",
+          "\"public\".\"scan_comparisons\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"scan_comparisons_workspaceId_fkey\" on \"scan_comparisons\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"scan_comparisons_workspaceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"scan_comparisons\"\nADD CONSTRAINT \"scan_comparisons_workspaceId_fkey\"\nFOREIGN KEY (\"workspaceId\")\nREFERENCES \"public\".\"workspaces\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"scan_comparisons_workspaceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "scan_comparisons_workspaceId_fkey",
+          "public",
+          "\"public\".\"scan_comparisons\"",
+          "f",
+          "[\"workspaceId\"]",
+          "\"public\".\"workspaces\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scan_reports.scan_reports_generatedById_fkey",
+    "label": "Add foreign key \"scan_reports_generatedById_fkey\" on \"scan_reports\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "scan_reports_generatedById_fkey",
+        "table": "scan_reports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"scan_reports_generatedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scan_reports_generatedById_fkey",
+          "public",
+          "\"public\".\"scan_reports\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"scan_reports_generatedById_fkey\" on \"scan_reports\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"scan_reports_generatedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"scan_reports\"\nADD CONSTRAINT \"scan_reports_generatedById_fkey\"\nFOREIGN KEY (\"generatedById\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"scan_reports_generatedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "scan_reports_generatedById_fkey",
+          "public",
+          "\"public\".\"scan_reports\"",
+          "f",
+          "[\"generatedById\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scan_reports.scan_reports_scanId_fkey",
+    "label": "Add foreign key \"scan_reports_scanId_fkey\" on \"scan_reports\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "scan_reports_scanId_fkey",
+        "table": "scan_reports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"scan_reports_scanId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scan_reports_scanId_fkey",
+          "public",
+          "\"public\".\"scan_reports\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"scan_reports_scanId_fkey\" on \"scan_reports\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"scan_reports_scanId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"scan_reports\"\nADD CONSTRAINT \"scan_reports_scanId_fkey\"\nFOREIGN KEY (\"scanId\")\nREFERENCES \"public\".\"scans\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"scan_reports_scanId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "scan_reports_scanId_fkey",
+          "public",
+          "\"public\".\"scan_reports\"",
+          "f",
+          "[\"scanId\"]",
+          "\"public\".\"scans\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scan_reports.scan_reports_workspaceId_fkey",
+    "label": "Add foreign key \"scan_reports_workspaceId_fkey\" on \"scan_reports\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "scan_reports_workspaceId_fkey",
+        "table": "scan_reports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"scan_reports_workspaceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scan_reports_workspaceId_fkey",
+          "public",
+          "\"public\".\"scan_reports\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"scan_reports_workspaceId_fkey\" on \"scan_reports\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"scan_reports_workspaceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"scan_reports\"\nADD CONSTRAINT \"scan_reports_workspaceId_fkey\"\nFOREIGN KEY (\"workspaceId\")\nREFERENCES \"public\".\"workspaces\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"scan_reports_workspaceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "scan_reports_workspaceId_fkey",
+          "public",
+          "\"public\".\"scan_reports\"",
+          "f",
+          "[\"workspaceId\"]",
+          "\"public\".\"workspaces\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.security_metrics.security_metrics_scanId_fkey",
+    "label": "Add foreign key \"security_metrics_scanId_fkey\" on \"security_metrics\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "security_metrics_scanId_fkey",
+        "table": "security_metrics"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"security_metrics_scanId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "security_metrics_scanId_fkey",
+          "public",
+          "\"public\".\"security_metrics\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"security_metrics_scanId_fkey\" on \"security_metrics\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"security_metrics_scanId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"security_metrics\"\nADD CONSTRAINT \"security_metrics_scanId_fkey\"\nFOREIGN KEY (\"scanId\")\nREFERENCES \"public\".\"scans\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"security_metrics_scanId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "security_metrics_scanId_fkey",
+          "public",
+          "\"public\".\"security_metrics\"",
+          "f",
+          "[\"scanId\"]",
+          "\"public\".\"scans\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

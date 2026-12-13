@@ -1,0 +1,1034 @@
+[
+  {
+    "id": "table.agent_memories",
+    "label": "Create table \"agent_memories\"",
+    "summary": "Creates table \"agent_memories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "agent_memories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"agent_memories\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_memories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"agent_memories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"agent_memories\"",
+        "sql": "CREATE TABLE \"public\".\"agent_memories\" (\n  \"content\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"embedding\" vector(1536),\n  \"expiresAt\" timestamptz(3),\n  \"id\" uuid NOT NULL,\n  \"importance\" float8 DEFAULT 0.5 NOT NULL,\n  \"memoryType\" text NOT NULL,\n  \"metadata\" json,\n  \"targetId\" uuid,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"workspaceId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"agent_memories_memoryType_check_794aaa26\" CHECK (\"memoryType\" IN ('GENERAL', 'SECURITY_FINDING', 'TARGET_CONTEXT', 'SECURITY_PATTERN', 'PREFERENCE'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"agent_memories\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"agent_memories\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"agent_memories\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.document_chunks",
+    "label": "Create table \"document_chunks\"",
+    "summary": "Creates table \"document_chunks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "document_chunks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"document_chunks\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"document_chunks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"document_chunks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"document_chunks\"",
+        "sql": "CREATE TABLE \"public\".\"document_chunks\" (\n  \"chunkIndex\" int4 NOT NULL,\n  \"content\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"documentId\" uuid NOT NULL,\n  \"embedding\" vector(1536),\n  \"id\" uuid NOT NULL,\n  \"metadata\" json,\n  \"tokenCount\" int4,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"document_chunks\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"document_chunks\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"document_chunks\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.knowledge_bases",
+    "label": "Create table \"knowledge_bases\"",
+    "summary": "Creates table \"knowledge_bases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "knowledge_bases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"knowledge_bases\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"knowledge_bases\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"knowledge_bases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"knowledge_bases\"",
+        "sql": "CREATE TABLE \"public\".\"knowledge_bases\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"workspaceId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"knowledge_bases\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"knowledge_bases\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"knowledge_bases\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.knowledge_documents",
+    "label": "Create table \"knowledge_documents\"",
+    "summary": "Creates table \"knowledge_documents\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "knowledge_documents"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"knowledge_documents\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"knowledge_documents\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"knowledge_documents\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"knowledge_documents\"",
+        "sql": "CREATE TABLE \"public\".\"knowledge_documents\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"filePath\" text,\n  \"id\" uuid NOT NULL,\n  \"knowledgeBaseId\" uuid NOT NULL,\n  \"metadata\" json,\n  \"mimeType\" text,\n  \"name\" text NOT NULL,\n  \"sourceType\" text NOT NULL,\n  \"sourceUrl\" text,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"knowledge_documents_sourceType_check_3145991e\" CHECK (\"sourceType\" IN ('FILE_UPLOAD', 'URL_IMPORT', 'MANUAL_ENTRY')),\n  CONSTRAINT \"knowledge_documents_status_check_48358bb5\" CHECK (\"status\" IN ('PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"knowledge_documents\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"knowledge_documents\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"knowledge_documents\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.document_chunks.document_chunks_documentId_chunkIndex_key",
+    "label": "Add unique constraint on \"document_chunks\" (documentId, chunkIndex)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "document_chunks_documentId_chunkIndex_key",
+        "table": "document_chunks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"document_chunks_documentId_chunkIndex_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "document_chunks_documentId_chunkIndex_key",
+          "public",
+          "\"public\".\"document_chunks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"document_chunks_documentId_chunkIndex_key\" on \"document_chunks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"document_chunks_documentId_chunkIndex_key\"",
+        "sql": "ALTER TABLE \"public\".\"document_chunks\" ADD CONSTRAINT \"document_chunks_documentId_chunkIndex_key\" UNIQUE (\"documentId\", \"chunkIndex\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"document_chunks_documentId_chunkIndex_key\" exists on (documentId, chunkIndex)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "document_chunks_documentId_chunkIndex_key",
+          "public",
+          "\"public\".\"document_chunks\"",
+          "u",
+          "[\"documentId\",\"chunkIndex\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.knowledge_bases.knowledge_bases_workspaceId_name_key",
+    "label": "Add unique constraint on \"knowledge_bases\" (workspaceId, name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "knowledge_bases_workspaceId_name_key",
+        "table": "knowledge_bases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"knowledge_bases_workspaceId_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "knowledge_bases_workspaceId_name_key",
+          "public",
+          "\"public\".\"knowledge_bases\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"knowledge_bases_workspaceId_name_key\" on \"knowledge_bases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"knowledge_bases_workspaceId_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"knowledge_bases\" ADD CONSTRAINT \"knowledge_bases_workspaceId_name_key\" UNIQUE (\"workspaceId\", \"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"knowledge_bases_workspaceId_name_key\" exists on (workspaceId, name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "knowledge_bases_workspaceId_name_key",
+          "public",
+          "\"public\".\"knowledge_bases\"",
+          "u",
+          "[\"workspaceId\",\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.agent_memories.agent_memories_expiresAt_idx_6b6b8c10",
+    "label": "Create index \"agent_memories_expiresAt_idx_6b6b8c10\" on \"agent_memories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "agent_memories_expiresAt_idx_6b6b8c10",
+        "table": "agent_memories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"agent_memories_expiresAt_idx_6b6b8c10\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_memories_expiresAt_idx_6b6b8c10\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"agent_memories_expiresAt_idx_6b6b8c10\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"agent_memories_expiresAt_idx_6b6b8c10\"",
+        "sql": "CREATE INDEX \"agent_memories_expiresAt_idx_6b6b8c10\" ON \"public\".\"agent_memories\" (\"expiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"agent_memories_expiresAt_idx_6b6b8c10\" exists on \"agent_memories\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"agent_memories_expiresAt_idx_6b6b8c10\"",
+          "i",
+          "I",
+          "\"public\".\"agent_memories\"",
+          "btree",
+          "[\"expiresAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.agent_memories.agent_memories_importance_idx_d8c1c450",
+    "label": "Create index \"agent_memories_importance_idx_d8c1c450\" on \"agent_memories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "agent_memories_importance_idx_d8c1c450",
+        "table": "agent_memories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"agent_memories_importance_idx_d8c1c450\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_memories_importance_idx_d8c1c450\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"agent_memories_importance_idx_d8c1c450\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"agent_memories_importance_idx_d8c1c450\"",
+        "sql": "CREATE INDEX \"agent_memories_importance_idx_d8c1c450\" ON \"public\".\"agent_memories\" (\"importance\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"agent_memories_importance_idx_d8c1c450\" exists on \"agent_memories\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"agent_memories_importance_idx_d8c1c450\"",
+          "i",
+          "I",
+          "\"public\".\"agent_memories\"",
+          "btree",
+          "[\"importance\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.agent_memories.agent_memories_memoryType_idx_bd6c3516",
+    "label": "Create index \"agent_memories_memoryType_idx_bd6c3516\" on \"agent_memories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "agent_memories_memoryType_idx_bd6c3516",
+        "table": "agent_memories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"agent_memories_memoryType_idx_bd6c3516\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_memories_memoryType_idx_bd6c3516\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"agent_memories_memoryType_idx_bd6c3516\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"agent_memories_memoryType_idx_bd6c3516\"",
+        "sql": "CREATE INDEX \"agent_memories_memoryType_idx_bd6c3516\" ON \"public\".\"agent_memories\" (\"memoryType\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"agent_memories_memoryType_idx_bd6c3516\" exists on \"agent_memories\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"agent_memories_memoryType_idx_bd6c3516\"",
+          "i",
+          "I",
+          "\"public\".\"agent_memories\"",
+          "btree",
+          "[\"memoryType\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.agent_memories.agent_memories_targetId_idx_9852d518",
+    "label": "Create index \"agent_memories_targetId_idx_9852d518\" on \"agent_memories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "agent_memories_targetId_idx_9852d518",
+        "table": "agent_memories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"agent_memories_targetId_idx_9852d518\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_memories_targetId_idx_9852d518\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"agent_memories_targetId_idx_9852d518\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"agent_memories_targetId_idx_9852d518\"",
+        "sql": "CREATE INDEX \"agent_memories_targetId_idx_9852d518\" ON \"public\".\"agent_memories\" (\"targetId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"agent_memories_targetId_idx_9852d518\" exists on \"agent_memories\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"agent_memories_targetId_idx_9852d518\"",
+          "i",
+          "I",
+          "\"public\".\"agent_memories\"",
+          "btree",
+          "[\"targetId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.agent_memories.agent_memories_workspaceId_idx_ba65f874",
+    "label": "Create index \"agent_memories_workspaceId_idx_ba65f874\" on \"agent_memories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "agent_memories_workspaceId_idx_ba65f874",
+        "table": "agent_memories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"agent_memories_workspaceId_idx_ba65f874\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_memories_workspaceId_idx_ba65f874\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"agent_memories_workspaceId_idx_ba65f874\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"agent_memories_workspaceId_idx_ba65f874\"",
+        "sql": "CREATE INDEX \"agent_memories_workspaceId_idx_ba65f874\" ON \"public\".\"agent_memories\" (\"workspaceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"agent_memories_workspaceId_idx_ba65f874\" exists on \"agent_memories\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"agent_memories_workspaceId_idx_ba65f874\"",
+          "i",
+          "I",
+          "\"public\".\"agent_memories\"",
+          "btree",
+          "[\"workspaceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.document_chunks.document_chunks_documentId_idx_825ef746",
+    "label": "Create index \"document_chunks_documentId_idx_825ef746\" on \"document_chunks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "document_chunks_documentId_idx_825ef746",
+        "table": "document_chunks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"document_chunks_documentId_idx_825ef746\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"document_chunks_documentId_idx_825ef746\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"document_chunks_documentId_idx_825ef746\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"document_chunks_documentId_idx_825ef746\"",
+        "sql": "CREATE INDEX \"document_chunks_documentId_idx_825ef746\" ON \"public\".\"document_chunks\" (\"documentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"document_chunks_documentId_idx_825ef746\" exists on \"document_chunks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"document_chunks_documentId_idx_825ef746\"",
+          "i",
+          "I",
+          "\"public\".\"document_chunks\"",
+          "btree",
+          "[\"documentId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.knowledge_bases.knowledge_bases_workspaceId_idx_ba65f874",
+    "label": "Create index \"knowledge_bases_workspaceId_idx_ba65f874\" on \"knowledge_bases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "knowledge_bases_workspaceId_idx_ba65f874",
+        "table": "knowledge_bases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"knowledge_bases_workspaceId_idx_ba65f874\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"knowledge_bases_workspaceId_idx_ba65f874\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"knowledge_bases_workspaceId_idx_ba65f874\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"knowledge_bases_workspaceId_idx_ba65f874\"",
+        "sql": "CREATE INDEX \"knowledge_bases_workspaceId_idx_ba65f874\" ON \"public\".\"knowledge_bases\" (\"workspaceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"knowledge_bases_workspaceId_idx_ba65f874\" exists on \"knowledge_bases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"knowledge_bases_workspaceId_idx_ba65f874\"",
+          "i",
+          "I",
+          "\"public\".\"knowledge_bases\"",
+          "btree",
+          "[\"workspaceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.knowledge_documents.knowledge_documents_knowledgeBaseId_idx_270cbc2b",
+    "label": "Create index \"knowledge_documents_knowledgeBaseId_idx_270cbc2b\" on \"knowledge_documents\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "knowledge_documents_knowledgeBaseId_idx_270cbc2b",
+        "table": "knowledge_documents"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"knowledge_documents_knowledgeBaseId_idx_270cbc2b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"knowledge_documents_knowledgeBaseId_idx_270cbc2b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"knowledge_documents_knowledgeBaseId_idx_270cbc2b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"knowledge_documents_knowledgeBaseId_idx_270cbc2b\"",
+        "sql": "CREATE INDEX \"knowledge_documents_knowledgeBaseId_idx_270cbc2b\" ON \"public\".\"knowledge_documents\" (\"knowledgeBaseId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"knowledge_documents_knowledgeBaseId_idx_270cbc2b\" exists on \"knowledge_documents\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"knowledge_documents_knowledgeBaseId_idx_270cbc2b\"",
+          "i",
+          "I",
+          "\"public\".\"knowledge_documents\"",
+          "btree",
+          "[\"knowledgeBaseId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.knowledge_documents.knowledge_documents_sourceType_idx_d8b2a801",
+    "label": "Create index \"knowledge_documents_sourceType_idx_d8b2a801\" on \"knowledge_documents\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "knowledge_documents_sourceType_idx_d8b2a801",
+        "table": "knowledge_documents"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"knowledge_documents_sourceType_idx_d8b2a801\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"knowledge_documents_sourceType_idx_d8b2a801\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"knowledge_documents_sourceType_idx_d8b2a801\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"knowledge_documents_sourceType_idx_d8b2a801\"",
+        "sql": "CREATE INDEX \"knowledge_documents_sourceType_idx_d8b2a801\" ON \"public\".\"knowledge_documents\" (\"sourceType\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"knowledge_documents_sourceType_idx_d8b2a801\" exists on \"knowledge_documents\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"knowledge_documents_sourceType_idx_d8b2a801\"",
+          "i",
+          "I",
+          "\"public\".\"knowledge_documents\"",
+          "btree",
+          "[\"sourceType\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.knowledge_documents.knowledge_documents_status_idx_e98638ab",
+    "label": "Create index \"knowledge_documents_status_idx_e98638ab\" on \"knowledge_documents\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "knowledge_documents_status_idx_e98638ab",
+        "table": "knowledge_documents"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"knowledge_documents_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"knowledge_documents_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"knowledge_documents_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"knowledge_documents_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"knowledge_documents_status_idx_e98638ab\" ON \"public\".\"knowledge_documents\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"knowledge_documents_status_idx_e98638ab\" exists on \"knowledge_documents\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"knowledge_documents_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"knowledge_documents\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.agent_memories.agent_memories_targetId_fkey",
+    "label": "Add foreign key \"agent_memories_targetId_fkey\" on \"agent_memories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "agent_memories_targetId_fkey",
+        "table": "agent_memories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"agent_memories_targetId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "agent_memories_targetId_fkey",
+          "public",
+          "\"public\".\"agent_memories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"agent_memories_targetId_fkey\" on \"agent_memories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"agent_memories_targetId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"agent_memories\"\nADD CONSTRAINT \"agent_memories_targetId_fkey\"\nFOREIGN KEY (\"targetId\")\nREFERENCES \"public\".\"targets\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"agent_memories_targetId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "agent_memories_targetId_fkey",
+          "public",
+          "\"public\".\"agent_memories\"",
+          "f",
+          "[\"targetId\"]",
+          "\"public\".\"targets\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.agent_memories.agent_memories_workspaceId_fkey",
+    "label": "Add foreign key \"agent_memories_workspaceId_fkey\" on \"agent_memories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "agent_memories_workspaceId_fkey",
+        "table": "agent_memories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"agent_memories_workspaceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "agent_memories_workspaceId_fkey",
+          "public",
+          "\"public\".\"agent_memories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"agent_memories_workspaceId_fkey\" on \"agent_memories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"agent_memories_workspaceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"agent_memories\"\nADD CONSTRAINT \"agent_memories_workspaceId_fkey\"\nFOREIGN KEY (\"workspaceId\")\nREFERENCES \"public\".\"workspaces\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"agent_memories_workspaceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "agent_memories_workspaceId_fkey",
+          "public",
+          "\"public\".\"agent_memories\"",
+          "f",
+          "[\"workspaceId\"]",
+          "\"public\".\"workspaces\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.document_chunks.document_chunks_documentId_fkey",
+    "label": "Add foreign key \"document_chunks_documentId_fkey\" on \"document_chunks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "document_chunks_documentId_fkey",
+        "table": "document_chunks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"document_chunks_documentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "document_chunks_documentId_fkey",
+          "public",
+          "\"public\".\"document_chunks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"document_chunks_documentId_fkey\" on \"document_chunks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"document_chunks_documentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"document_chunks\"\nADD CONSTRAINT \"document_chunks_documentId_fkey\"\nFOREIGN KEY (\"documentId\")\nREFERENCES \"public\".\"knowledge_documents\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"document_chunks_documentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "document_chunks_documentId_fkey",
+          "public",
+          "\"public\".\"document_chunks\"",
+          "f",
+          "[\"documentId\"]",
+          "\"public\".\"knowledge_documents\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.knowledge_bases.knowledge_bases_workspaceId_fkey",
+    "label": "Add foreign key \"knowledge_bases_workspaceId_fkey\" on \"knowledge_bases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "knowledge_bases_workspaceId_fkey",
+        "table": "knowledge_bases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"knowledge_bases_workspaceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "knowledge_bases_workspaceId_fkey",
+          "public",
+          "\"public\".\"knowledge_bases\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"knowledge_bases_workspaceId_fkey\" on \"knowledge_bases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"knowledge_bases_workspaceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"knowledge_bases\"\nADD CONSTRAINT \"knowledge_bases_workspaceId_fkey\"\nFOREIGN KEY (\"workspaceId\")\nREFERENCES \"public\".\"workspaces\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"knowledge_bases_workspaceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "knowledge_bases_workspaceId_fkey",
+          "public",
+          "\"public\".\"knowledge_bases\"",
+          "f",
+          "[\"workspaceId\"]",
+          "\"public\".\"workspaces\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.knowledge_documents.knowledge_documents_knowledgeBaseId_fkey",
+    "label": "Add foreign key \"knowledge_documents_knowledgeBaseId_fkey\" on \"knowledge_documents\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "knowledge_documents_knowledgeBaseId_fkey",
+        "table": "knowledge_documents"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"knowledge_documents_knowledgeBaseId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "knowledge_documents_knowledgeBaseId_fkey",
+          "public",
+          "\"public\".\"knowledge_documents\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"knowledge_documents_knowledgeBaseId_fkey\" on \"knowledge_documents\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"knowledge_documents_knowledgeBaseId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"knowledge_documents\"\nADD CONSTRAINT \"knowledge_documents_knowledgeBaseId_fkey\"\nFOREIGN KEY (\"knowledgeBaseId\")\nREFERENCES \"public\".\"knowledge_bases\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"knowledge_documents_knowledgeBaseId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "knowledge_documents_knowledgeBaseId_fkey",
+          "public",
+          "\"public\".\"knowledge_documents\"",
+          "f",
+          "[\"knowledgeBaseId\"]",
+          "\"public\".\"knowledge_bases\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

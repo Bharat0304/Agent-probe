@@ -1,0 +1,1226 @@
+[
+  {
+    "id": "table.gateway_decisions",
+    "label": "Create table \"gateway_decisions\"",
+    "summary": "Creates table \"gateway_decisions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "gateway_decisions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"gateway_decisions\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"gateway_decisions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"gateway_decisions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"gateway_decisions\"",
+        "sql": "CREATE TABLE \"public\".\"gateway_decisions\" (\n  \"action\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"evaluatedArguments\" json,\n  \"id\" uuid NOT NULL,\n  \"matchedRuleId\" uuid,\n  \"reason\" text,\n  \"toolExecutionId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"gateway_decisions_action_check_dbd6f9a7\" CHECK (\"action\" IN ('ALLOW', 'BLOCK', 'REQUIRE_APPROVAL'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"gateway_decisions\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"gateway_decisions\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"gateway_decisions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.llm_calls",
+    "label": "Create table \"llm_calls\"",
+    "summary": "Creates table \"llm_calls\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "llm_calls"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"llm_calls\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"llm_calls\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"llm_calls\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"llm_calls\"",
+        "sql": "CREATE TABLE \"public\".\"llm_calls\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"error\" text,\n  \"id\" uuid NOT NULL,\n  \"inputTokens\" int4,\n  \"latencyMs\" int4,\n  \"model\" text NOT NULL,\n  \"outputTokens\" int4,\n  \"provider\" text NOT NULL,\n  \"request\" json,\n  \"response\" json,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"traceId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"llm_calls_status_check_91efd13f\" CHECK (\"status\" IN ('PENDING', 'SUCCEEDED', 'FAILED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"llm_calls\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"llm_calls\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"llm_calls\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.tool_executions",
+    "label": "Create table \"tool_executions\"",
+    "summary": "Creates table \"tool_executions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "tool_executions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"tool_executions\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tool_executions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"tool_executions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"tool_executions\"",
+        "sql": "CREATE TABLE \"public\".\"tool_executions\" (\n  \"arguments\" json,\n  \"completedAt\" timestamptz(3),\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"error\" text,\n  \"id\" uuid NOT NULL,\n  \"latencyMs\" int4,\n  \"result\" json,\n  \"startedAt\" timestamptz(3),\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"toolName\" text NOT NULL,\n  \"traceId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"tool_executions_status_check_93cf9ef0\" CHECK (\"status\" IN ('PENDING', 'RUNNING', 'SUCCEEDED', 'FAILED', 'BLOCKED', 'APPROVAL_REQUIRED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"tool_executions\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"tool_executions\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"tool_executions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.traces",
+    "label": "Create table \"traces\"",
+    "summary": "Creates table \"traces\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "traces"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"traces\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"traces\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"traces\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"traces\"",
+        "sql": "CREATE TABLE \"public\".\"traces\" (\n  \"attackRunId\" uuid NOT NULL,\n  \"completedAt\" timestamptz(3),\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"metadata\" json,\n  \"startedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"status\" text DEFAULT 'RUNNING' NOT NULL,\n  \"totalInputTokens\" int4 DEFAULT 0 NOT NULL,\n  \"totalLatencyMs\" int4,\n  \"totalOutputTokens\" int4 DEFAULT 0 NOT NULL,\n  \"traceId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"traces_status_check_a1d46110\" CHECK (\"status\" IN ('RUNNING', 'COMPLETED', 'FAILED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"traces\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"traces\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"traces\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.gateway_decisions.gateway_decisions_toolExecutionId_key",
+    "label": "Add unique constraint on \"gateway_decisions\" (toolExecutionId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "gateway_decisions_toolExecutionId_key",
+        "table": "gateway_decisions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"gateway_decisions_toolExecutionId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "gateway_decisions_toolExecutionId_key",
+          "public",
+          "\"public\".\"gateway_decisions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"gateway_decisions_toolExecutionId_key\" on \"gateway_decisions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"gateway_decisions_toolExecutionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"gateway_decisions\" ADD CONSTRAINT \"gateway_decisions_toolExecutionId_key\" UNIQUE (\"toolExecutionId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"gateway_decisions_toolExecutionId_key\" exists on (toolExecutionId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "gateway_decisions_toolExecutionId_key",
+          "public",
+          "\"public\".\"gateway_decisions\"",
+          "u",
+          "[\"toolExecutionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.traces.traces_attackRunId_key",
+    "label": "Add unique constraint on \"traces\" (attackRunId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "traces_attackRunId_key",
+        "table": "traces"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"traces_attackRunId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "traces_attackRunId_key",
+          "public",
+          "\"public\".\"traces\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"traces_attackRunId_key\" on \"traces\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"traces_attackRunId_key\"",
+        "sql": "ALTER TABLE \"public\".\"traces\" ADD CONSTRAINT \"traces_attackRunId_key\" UNIQUE (\"attackRunId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"traces_attackRunId_key\" exists on (attackRunId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "traces_attackRunId_key",
+          "public",
+          "\"public\".\"traces\"",
+          "u",
+          "[\"attackRunId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.traces.traces_traceId_key",
+    "label": "Add unique constraint on \"traces\" (traceId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "traces_traceId_key",
+        "table": "traces"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"traces_traceId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "traces_traceId_key",
+          "public",
+          "\"public\".\"traces\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"traces_traceId_key\" on \"traces\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"traces_traceId_key\"",
+        "sql": "ALTER TABLE \"public\".\"traces\" ADD CONSTRAINT \"traces_traceId_key\" UNIQUE (\"traceId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"traces_traceId_key\" exists on (traceId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "traces_traceId_key",
+          "public",
+          "\"public\".\"traces\"",
+          "u",
+          "[\"traceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.gateway_decisions.gateway_decisions_action_idx_cd0d2116",
+    "label": "Create index \"gateway_decisions_action_idx_cd0d2116\" on \"gateway_decisions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "gateway_decisions_action_idx_cd0d2116",
+        "table": "gateway_decisions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"gateway_decisions_action_idx_cd0d2116\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"gateway_decisions_action_idx_cd0d2116\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"gateway_decisions_action_idx_cd0d2116\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"gateway_decisions_action_idx_cd0d2116\"",
+        "sql": "CREATE INDEX \"gateway_decisions_action_idx_cd0d2116\" ON \"public\".\"gateway_decisions\" (\"action\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"gateway_decisions_action_idx_cd0d2116\" exists on \"gateway_decisions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"gateway_decisions_action_idx_cd0d2116\"",
+          "i",
+          "I",
+          "\"public\".\"gateway_decisions\"",
+          "btree",
+          "[\"action\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.gateway_decisions.gateway_decisions_createdAt_idx_9575dbd7",
+    "label": "Create index \"gateway_decisions_createdAt_idx_9575dbd7\" on \"gateway_decisions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "gateway_decisions_createdAt_idx_9575dbd7",
+        "table": "gateway_decisions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"gateway_decisions_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"gateway_decisions_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"gateway_decisions_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"gateway_decisions_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"gateway_decisions_createdAt_idx_9575dbd7\" ON \"public\".\"gateway_decisions\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"gateway_decisions_createdAt_idx_9575dbd7\" exists on \"gateway_decisions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"gateway_decisions_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"gateway_decisions\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.gateway_decisions.gateway_decisions_matchedRuleId_idx_9f95ab64",
+    "label": "Create index \"gateway_decisions_matchedRuleId_idx_9f95ab64\" on \"gateway_decisions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "gateway_decisions_matchedRuleId_idx_9f95ab64",
+        "table": "gateway_decisions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"gateway_decisions_matchedRuleId_idx_9f95ab64\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"gateway_decisions_matchedRuleId_idx_9f95ab64\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"gateway_decisions_matchedRuleId_idx_9f95ab64\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"gateway_decisions_matchedRuleId_idx_9f95ab64\"",
+        "sql": "CREATE INDEX \"gateway_decisions_matchedRuleId_idx_9f95ab64\" ON \"public\".\"gateway_decisions\" (\"matchedRuleId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"gateway_decisions_matchedRuleId_idx_9f95ab64\" exists on \"gateway_decisions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"gateway_decisions_matchedRuleId_idx_9f95ab64\"",
+          "i",
+          "I",
+          "\"public\".\"gateway_decisions\"",
+          "btree",
+          "[\"matchedRuleId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.llm_calls.llm_calls_createdAt_idx_9575dbd7",
+    "label": "Create index \"llm_calls_createdAt_idx_9575dbd7\" on \"llm_calls\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "llm_calls_createdAt_idx_9575dbd7",
+        "table": "llm_calls"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"llm_calls_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"llm_calls_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"llm_calls_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"llm_calls_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"llm_calls_createdAt_idx_9575dbd7\" ON \"public\".\"llm_calls\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"llm_calls_createdAt_idx_9575dbd7\" exists on \"llm_calls\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"llm_calls_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"llm_calls\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.llm_calls.llm_calls_provider_model_idx_657c9a94",
+    "label": "Create index \"llm_calls_provider_model_idx_657c9a94\" on \"llm_calls\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "llm_calls_provider_model_idx_657c9a94",
+        "table": "llm_calls"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"llm_calls_provider_model_idx_657c9a94\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"llm_calls_provider_model_idx_657c9a94\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"llm_calls_provider_model_idx_657c9a94\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"llm_calls_provider_model_idx_657c9a94\"",
+        "sql": "CREATE INDEX \"llm_calls_provider_model_idx_657c9a94\" ON \"public\".\"llm_calls\" (\"provider\", \"model\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"llm_calls_provider_model_idx_657c9a94\" exists on \"llm_calls\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"llm_calls_provider_model_idx_657c9a94\"",
+          "i",
+          "I",
+          "\"public\".\"llm_calls\"",
+          "btree",
+          "[\"provider\",\"model\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.llm_calls.llm_calls_status_idx_e98638ab",
+    "label": "Create index \"llm_calls_status_idx_e98638ab\" on \"llm_calls\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "llm_calls_status_idx_e98638ab",
+        "table": "llm_calls"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"llm_calls_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"llm_calls_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"llm_calls_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"llm_calls_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"llm_calls_status_idx_e98638ab\" ON \"public\".\"llm_calls\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"llm_calls_status_idx_e98638ab\" exists on \"llm_calls\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"llm_calls_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"llm_calls\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.llm_calls.llm_calls_traceId_idx_8a719896",
+    "label": "Create index \"llm_calls_traceId_idx_8a719896\" on \"llm_calls\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "llm_calls_traceId_idx_8a719896",
+        "table": "llm_calls"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"llm_calls_traceId_idx_8a719896\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"llm_calls_traceId_idx_8a719896\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"llm_calls_traceId_idx_8a719896\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"llm_calls_traceId_idx_8a719896\"",
+        "sql": "CREATE INDEX \"llm_calls_traceId_idx_8a719896\" ON \"public\".\"llm_calls\" (\"traceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"llm_calls_traceId_idx_8a719896\" exists on \"llm_calls\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"llm_calls_traceId_idx_8a719896\"",
+          "i",
+          "I",
+          "\"public\".\"llm_calls\"",
+          "btree",
+          "[\"traceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.tool_executions.tool_executions_createdAt_idx_9575dbd7",
+    "label": "Create index \"tool_executions_createdAt_idx_9575dbd7\" on \"tool_executions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "tool_executions_createdAt_idx_9575dbd7",
+        "table": "tool_executions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"tool_executions_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tool_executions_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"tool_executions_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"tool_executions_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"tool_executions_createdAt_idx_9575dbd7\" ON \"public\".\"tool_executions\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"tool_executions_createdAt_idx_9575dbd7\" exists on \"tool_executions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"tool_executions_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"tool_executions\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.tool_executions.tool_executions_status_idx_e98638ab",
+    "label": "Create index \"tool_executions_status_idx_e98638ab\" on \"tool_executions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "tool_executions_status_idx_e98638ab",
+        "table": "tool_executions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"tool_executions_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tool_executions_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"tool_executions_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"tool_executions_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"tool_executions_status_idx_e98638ab\" ON \"public\".\"tool_executions\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"tool_executions_status_idx_e98638ab\" exists on \"tool_executions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"tool_executions_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"tool_executions\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.tool_executions.tool_executions_toolName_idx_227aa103",
+    "label": "Create index \"tool_executions_toolName_idx_227aa103\" on \"tool_executions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "tool_executions_toolName_idx_227aa103",
+        "table": "tool_executions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"tool_executions_toolName_idx_227aa103\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tool_executions_toolName_idx_227aa103\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"tool_executions_toolName_idx_227aa103\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"tool_executions_toolName_idx_227aa103\"",
+        "sql": "CREATE INDEX \"tool_executions_toolName_idx_227aa103\" ON \"public\".\"tool_executions\" (\"toolName\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"tool_executions_toolName_idx_227aa103\" exists on \"tool_executions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"tool_executions_toolName_idx_227aa103\"",
+          "i",
+          "I",
+          "\"public\".\"tool_executions\"",
+          "btree",
+          "[\"toolName\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.tool_executions.tool_executions_traceId_idx_8a719896",
+    "label": "Create index \"tool_executions_traceId_idx_8a719896\" on \"tool_executions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "tool_executions_traceId_idx_8a719896",
+        "table": "tool_executions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"tool_executions_traceId_idx_8a719896\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tool_executions_traceId_idx_8a719896\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"tool_executions_traceId_idx_8a719896\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"tool_executions_traceId_idx_8a719896\"",
+        "sql": "CREATE INDEX \"tool_executions_traceId_idx_8a719896\" ON \"public\".\"tool_executions\" (\"traceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"tool_executions_traceId_idx_8a719896\" exists on \"tool_executions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"tool_executions_traceId_idx_8a719896\"",
+          "i",
+          "I",
+          "\"public\".\"tool_executions\"",
+          "btree",
+          "[\"traceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.traces.traces_createdAt_idx_9575dbd7",
+    "label": "Create index \"traces_createdAt_idx_9575dbd7\" on \"traces\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "traces_createdAt_idx_9575dbd7",
+        "table": "traces"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"traces_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"traces_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"traces_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"traces_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"traces_createdAt_idx_9575dbd7\" ON \"public\".\"traces\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"traces_createdAt_idx_9575dbd7\" exists on \"traces\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"traces_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"traces\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.traces.traces_status_idx_e98638ab",
+    "label": "Create index \"traces_status_idx_e98638ab\" on \"traces\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "traces_status_idx_e98638ab",
+        "table": "traces"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"traces_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"traces_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"traces_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"traces_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"traces_status_idx_e98638ab\" ON \"public\".\"traces\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"traces_status_idx_e98638ab\" exists on \"traces\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"traces_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"traces\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.gateway_decisions.gateway_decisions_matchedRuleId_fkey",
+    "label": "Add foreign key \"gateway_decisions_matchedRuleId_fkey\" on \"gateway_decisions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "gateway_decisions_matchedRuleId_fkey",
+        "table": "gateway_decisions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"gateway_decisions_matchedRuleId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "gateway_decisions_matchedRuleId_fkey",
+          "public",
+          "\"public\".\"gateway_decisions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"gateway_decisions_matchedRuleId_fkey\" on \"gateway_decisions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"gateway_decisions_matchedRuleId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"gateway_decisions\"\nADD CONSTRAINT \"gateway_decisions_matchedRuleId_fkey\"\nFOREIGN KEY (\"matchedRuleId\")\nREFERENCES \"public\".\"security_rules\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"gateway_decisions_matchedRuleId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "gateway_decisions_matchedRuleId_fkey",
+          "public",
+          "\"public\".\"gateway_decisions\"",
+          "f",
+          "[\"matchedRuleId\"]",
+          "\"public\".\"security_rules\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.gateway_decisions.gateway_decisions_toolExecutionId_fkey",
+    "label": "Add foreign key \"gateway_decisions_toolExecutionId_fkey\" on \"gateway_decisions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "gateway_decisions_toolExecutionId_fkey",
+        "table": "gateway_decisions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"gateway_decisions_toolExecutionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "gateway_decisions_toolExecutionId_fkey",
+          "public",
+          "\"public\".\"gateway_decisions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"gateway_decisions_toolExecutionId_fkey\" on \"gateway_decisions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"gateway_decisions_toolExecutionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"gateway_decisions\"\nADD CONSTRAINT \"gateway_decisions_toolExecutionId_fkey\"\nFOREIGN KEY (\"toolExecutionId\")\nREFERENCES \"public\".\"tool_executions\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"gateway_decisions_toolExecutionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "gateway_decisions_toolExecutionId_fkey",
+          "public",
+          "\"public\".\"gateway_decisions\"",
+          "f",
+          "[\"toolExecutionId\"]",
+          "\"public\".\"tool_executions\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.llm_calls.llm_calls_traceId_fkey",
+    "label": "Add foreign key \"llm_calls_traceId_fkey\" on \"llm_calls\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "llm_calls_traceId_fkey",
+        "table": "llm_calls"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"llm_calls_traceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "llm_calls_traceId_fkey",
+          "public",
+          "\"public\".\"llm_calls\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"llm_calls_traceId_fkey\" on \"llm_calls\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"llm_calls_traceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"llm_calls\"\nADD CONSTRAINT \"llm_calls_traceId_fkey\"\nFOREIGN KEY (\"traceId\")\nREFERENCES \"public\".\"traces\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"llm_calls_traceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "llm_calls_traceId_fkey",
+          "public",
+          "\"public\".\"llm_calls\"",
+          "f",
+          "[\"traceId\"]",
+          "\"public\".\"traces\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.tool_executions.tool_executions_traceId_fkey",
+    "label": "Add foreign key \"tool_executions_traceId_fkey\" on \"tool_executions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "tool_executions_traceId_fkey",
+        "table": "tool_executions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"tool_executions_traceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "tool_executions_traceId_fkey",
+          "public",
+          "\"public\".\"tool_executions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"tool_executions_traceId_fkey\" on \"tool_executions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"tool_executions_traceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"tool_executions\"\nADD CONSTRAINT \"tool_executions_traceId_fkey\"\nFOREIGN KEY (\"traceId\")\nREFERENCES \"public\".\"traces\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"tool_executions_traceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "tool_executions_traceId_fkey",
+          "public",
+          "\"public\".\"tool_executions\"",
+          "f",
+          "[\"traceId\"]",
+          "\"public\".\"traces\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.traces.traces_attackRunId_fkey",
+    "label": "Add foreign key \"traces_attackRunId_fkey\" on \"traces\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "traces_attackRunId_fkey",
+        "table": "traces"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"traces_attackRunId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "traces_attackRunId_fkey",
+          "public",
+          "\"public\".\"traces\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"traces_attackRunId_fkey\" on \"traces\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"traces_attackRunId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"traces\"\nADD CONSTRAINT \"traces_attackRunId_fkey\"\nFOREIGN KEY (\"attackRunId\")\nREFERENCES \"public\".\"attack_runs\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"traces_attackRunId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "traces_attackRunId_fkey",
+          "public",
+          "\"public\".\"traces\"",
+          "f",
+          "[\"attackRunId\"]",
+          "\"public\".\"attack_runs\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

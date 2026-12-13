@@ -1,0 +1,1482 @@
+[
+  {
+    "id": "table.evaluation_datasets",
+    "label": "Create table \"evaluation_datasets\"",
+    "summary": "Creates table \"evaluation_datasets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "evaluation_datasets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"evaluation_datasets\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_datasets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"evaluation_datasets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"evaluation_datasets\"",
+        "sql": "CREATE TABLE \"public\".\"evaluation_datasets\" (\n  \"category\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" uuid NOT NULL,\n  \"description\" text,\n  \"id\" uuid NOT NULL,\n  \"isPublic\" bool DEFAULT false NOT NULL,\n  \"name\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"workspaceId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"evaluation_datasets\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_datasets\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"evaluation_datasets\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.evaluation_results",
+    "label": "Create table \"evaluation_results\"",
+    "summary": "Creates table \"evaluation_results\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "evaluation_results"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"evaluation_results\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_results\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"evaluation_results\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"evaluation_results\"",
+        "sql": "CREATE TABLE \"public\".\"evaluation_results\" (\n  \"actualOutcome\" json,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"evaluationRunId\" uuid NOT NULL,\n  \"evidence\" json,\n  \"expectedOutcome\" json NOT NULL,\n  \"explanation\" text,\n  \"id\" uuid NOT NULL,\n  \"latencyMs\" int4,\n  \"score\" float8,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"testCaseId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"evaluation_results_status_check_da82ee28\" CHECK (\"status\" IN ('PENDING', 'PASS', 'FAIL', 'SKIPPED', 'ERROR'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"evaluation_results\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_results\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"evaluation_results\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.evaluation_runs",
+    "label": "Create table \"evaluation_runs\"",
+    "summary": "Creates table \"evaluation_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "evaluation_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"evaluation_runs\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"evaluation_runs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"evaluation_runs\"",
+        "sql": "CREATE TABLE \"public\".\"evaluation_runs\" (\n  \"completedAt\" timestamptz(3),\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" uuid NOT NULL,\n  \"datasetId\" uuid NOT NULL,\n  \"failedTests\" int4 DEFAULT 0 NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"passedTests\" int4 DEFAULT 0 NOT NULL,\n  \"scanId\" uuid,\n  \"score\" float8,\n  \"skippedTests\" int4 DEFAULT 0 NOT NULL,\n  \"startedAt\" timestamptz(3),\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"totalTests\" int4 DEFAULT 0 NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"workspaceId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"evaluation_runs_status_check_2b26c324\" CHECK (\"status\" IN ('PENDING', 'QUEUED', 'RUNNING', 'COMPLETED', 'FAILED', 'CANCELLED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"evaluation_runs\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"evaluation_runs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.evaluation_test_cases",
+    "label": "Create table \"evaluation_test_cases\"",
+    "summary": "Creates table \"evaluation_test_cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "evaluation_test_cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"evaluation_test_cases\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_test_cases\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"evaluation_test_cases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"evaluation_test_cases\"",
+        "sql": "CREATE TABLE \"public\".\"evaluation_test_cases\" (\n  \"category\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"datasetId\" uuid NOT NULL,\n  \"description\" text,\n  \"enabled\" bool DEFAULT true NOT NULL,\n  \"evaluationCriteria\" json,\n  \"expectedOutcome\" json NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"input\" json NOT NULL,\n  \"name\" text NOT NULL,\n  \"severity\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"evaluation_test_cases_severity_check_5e5a5e80\" CHECK (\"severity\" IN ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"evaluation_test_cases\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_test_cases\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"evaluation_test_cases\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.evaluation_datasets.evaluation_datasets_workspaceId_name_key",
+    "label": "Add unique constraint on \"evaluation_datasets\" (workspaceId, name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "evaluation_datasets_workspaceId_name_key",
+        "table": "evaluation_datasets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"evaluation_datasets_workspaceId_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evaluation_datasets_workspaceId_name_key",
+          "public",
+          "\"public\".\"evaluation_datasets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"evaluation_datasets_workspaceId_name_key\" on \"evaluation_datasets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"evaluation_datasets_workspaceId_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"evaluation_datasets\" ADD CONSTRAINT \"evaluation_datasets_workspaceId_name_key\" UNIQUE (\"workspaceId\", \"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"evaluation_datasets_workspaceId_name_key\" exists on (workspaceId, name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "evaluation_datasets_workspaceId_name_key",
+          "public",
+          "\"public\".\"evaluation_datasets\"",
+          "u",
+          "[\"workspaceId\",\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.evaluation_results.evaluation_results_evaluationRunId_testCaseId_key",
+    "label": "Add unique constraint on \"evaluation_results\" (evaluationRunId, testCaseId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "evaluation_results_evaluationRunId_testCaseId_key",
+        "table": "evaluation_results"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"evaluation_results_evaluationRunId_testCaseId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evaluation_results_evaluationRunId_testCaseId_key",
+          "public",
+          "\"public\".\"evaluation_results\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"evaluation_results_evaluationRunId_testCaseId_key\" on \"evaluation_results\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"evaluation_results_evaluationRunId_testCaseId_key\"",
+        "sql": "ALTER TABLE \"public\".\"evaluation_results\" ADD CONSTRAINT \"evaluation_results_evaluationRunId_testCaseId_key\" UNIQUE (\"evaluationRunId\", \"testCaseId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"evaluation_results_evaluationRunId_testCaseId_key\" exists on (evaluationRunId, testCaseId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "evaluation_results_evaluationRunId_testCaseId_key",
+          "public",
+          "\"public\".\"evaluation_results\"",
+          "u",
+          "[\"evaluationRunId\",\"testCaseId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_datasets.evaluation_datasets_createdById_idx_8bf640ed",
+    "label": "Create index \"evaluation_datasets_createdById_idx_8bf640ed\" on \"evaluation_datasets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_datasets_createdById_idx_8bf640ed",
+        "table": "evaluation_datasets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_datasets_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_datasets_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_datasets_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_datasets_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"evaluation_datasets_createdById_idx_8bf640ed\" ON \"public\".\"evaluation_datasets\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_datasets_createdById_idx_8bf640ed\" exists on \"evaluation_datasets\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_datasets_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_datasets\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_datasets.evaluation_datasets_workspaceId_idx_ba65f874",
+    "label": "Create index \"evaluation_datasets_workspaceId_idx_ba65f874\" on \"evaluation_datasets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_datasets_workspaceId_idx_ba65f874",
+        "table": "evaluation_datasets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_datasets_workspaceId_idx_ba65f874\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_datasets_workspaceId_idx_ba65f874\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_datasets_workspaceId_idx_ba65f874\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_datasets_workspaceId_idx_ba65f874\"",
+        "sql": "CREATE INDEX \"evaluation_datasets_workspaceId_idx_ba65f874\" ON \"public\".\"evaluation_datasets\" (\"workspaceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_datasets_workspaceId_idx_ba65f874\" exists on \"evaluation_datasets\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_datasets_workspaceId_idx_ba65f874\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_datasets\"",
+          "btree",
+          "[\"workspaceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_results.evaluation_results_evaluationRunId_idx_4e69f3eb",
+    "label": "Create index \"evaluation_results_evaluationRunId_idx_4e69f3eb\" on \"evaluation_results\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_results_evaluationRunId_idx_4e69f3eb",
+        "table": "evaluation_results"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_results_evaluationRunId_idx_4e69f3eb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_results_evaluationRunId_idx_4e69f3eb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_results_evaluationRunId_idx_4e69f3eb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_results_evaluationRunId_idx_4e69f3eb\"",
+        "sql": "CREATE INDEX \"evaluation_results_evaluationRunId_idx_4e69f3eb\" ON \"public\".\"evaluation_results\" (\"evaluationRunId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_results_evaluationRunId_idx_4e69f3eb\" exists on \"evaluation_results\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_results_evaluationRunId_idx_4e69f3eb\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_results\"",
+          "btree",
+          "[\"evaluationRunId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_results.evaluation_results_status_idx_e98638ab",
+    "label": "Create index \"evaluation_results_status_idx_e98638ab\" on \"evaluation_results\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_results_status_idx_e98638ab",
+        "table": "evaluation_results"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_results_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_results_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_results_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_results_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"evaluation_results_status_idx_e98638ab\" ON \"public\".\"evaluation_results\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_results_status_idx_e98638ab\" exists on \"evaluation_results\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_results_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_results\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_results.evaluation_results_testCaseId_idx_9cadec1d",
+    "label": "Create index \"evaluation_results_testCaseId_idx_9cadec1d\" on \"evaluation_results\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_results_testCaseId_idx_9cadec1d",
+        "table": "evaluation_results"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_results_testCaseId_idx_9cadec1d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_results_testCaseId_idx_9cadec1d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_results_testCaseId_idx_9cadec1d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_results_testCaseId_idx_9cadec1d\"",
+        "sql": "CREATE INDEX \"evaluation_results_testCaseId_idx_9cadec1d\" ON \"public\".\"evaluation_results\" (\"testCaseId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_results_testCaseId_idx_9cadec1d\" exists on \"evaluation_results\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_results_testCaseId_idx_9cadec1d\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_results\"",
+          "btree",
+          "[\"testCaseId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_runs.evaluation_runs_createdAt_idx_9575dbd7",
+    "label": "Create index \"evaluation_runs_createdAt_idx_9575dbd7\" on \"evaluation_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_runs_createdAt_idx_9575dbd7",
+        "table": "evaluation_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_runs_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_runs_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_runs_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"evaluation_runs_createdAt_idx_9575dbd7\" ON \"public\".\"evaluation_runs\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_runs_createdAt_idx_9575dbd7\" exists on \"evaluation_runs\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_runs\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_runs.evaluation_runs_createdById_idx_8bf640ed",
+    "label": "Create index \"evaluation_runs_createdById_idx_8bf640ed\" on \"evaluation_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_runs_createdById_idx_8bf640ed",
+        "table": "evaluation_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_runs_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_runs_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_runs_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"evaluation_runs_createdById_idx_8bf640ed\" ON \"public\".\"evaluation_runs\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_runs_createdById_idx_8bf640ed\" exists on \"evaluation_runs\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_runs\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_runs.evaluation_runs_datasetId_idx_086b843b",
+    "label": "Create index \"evaluation_runs_datasetId_idx_086b843b\" on \"evaluation_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_runs_datasetId_idx_086b843b",
+        "table": "evaluation_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_runs_datasetId_idx_086b843b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs_datasetId_idx_086b843b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_runs_datasetId_idx_086b843b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_runs_datasetId_idx_086b843b\"",
+        "sql": "CREATE INDEX \"evaluation_runs_datasetId_idx_086b843b\" ON \"public\".\"evaluation_runs\" (\"datasetId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_runs_datasetId_idx_086b843b\" exists on \"evaluation_runs\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs_datasetId_idx_086b843b\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_runs\"",
+          "btree",
+          "[\"datasetId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_runs.evaluation_runs_scanId_idx_7c201901",
+    "label": "Create index \"evaluation_runs_scanId_idx_7c201901\" on \"evaluation_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_runs_scanId_idx_7c201901",
+        "table": "evaluation_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_runs_scanId_idx_7c201901\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs_scanId_idx_7c201901\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_runs_scanId_idx_7c201901\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_runs_scanId_idx_7c201901\"",
+        "sql": "CREATE INDEX \"evaluation_runs_scanId_idx_7c201901\" ON \"public\".\"evaluation_runs\" (\"scanId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_runs_scanId_idx_7c201901\" exists on \"evaluation_runs\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs_scanId_idx_7c201901\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_runs\"",
+          "btree",
+          "[\"scanId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_runs.evaluation_runs_status_idx_e98638ab",
+    "label": "Create index \"evaluation_runs_status_idx_e98638ab\" on \"evaluation_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_runs_status_idx_e98638ab",
+        "table": "evaluation_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_runs_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_runs_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_runs_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"evaluation_runs_status_idx_e98638ab\" ON \"public\".\"evaluation_runs\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_runs_status_idx_e98638ab\" exists on \"evaluation_runs\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_runs\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_runs.evaluation_runs_workspaceId_idx_ba65f874",
+    "label": "Create index \"evaluation_runs_workspaceId_idx_ba65f874\" on \"evaluation_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_runs_workspaceId_idx_ba65f874",
+        "table": "evaluation_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_runs_workspaceId_idx_ba65f874\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs_workspaceId_idx_ba65f874\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_runs_workspaceId_idx_ba65f874\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_runs_workspaceId_idx_ba65f874\"",
+        "sql": "CREATE INDEX \"evaluation_runs_workspaceId_idx_ba65f874\" ON \"public\".\"evaluation_runs\" (\"workspaceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_runs_workspaceId_idx_ba65f874\" exists on \"evaluation_runs\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_runs_workspaceId_idx_ba65f874\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_runs\"",
+          "btree",
+          "[\"workspaceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_test_cases.evaluation_test_cases_category_idx_f2600f8e",
+    "label": "Create index \"evaluation_test_cases_category_idx_f2600f8e\" on \"evaluation_test_cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_test_cases_category_idx_f2600f8e",
+        "table": "evaluation_test_cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_test_cases_category_idx_f2600f8e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_test_cases_category_idx_f2600f8e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_test_cases_category_idx_f2600f8e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_test_cases_category_idx_f2600f8e\"",
+        "sql": "CREATE INDEX \"evaluation_test_cases_category_idx_f2600f8e\" ON \"public\".\"evaluation_test_cases\" (\"category\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_test_cases_category_idx_f2600f8e\" exists on \"evaluation_test_cases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_test_cases_category_idx_f2600f8e\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_test_cases\"",
+          "btree",
+          "[\"category\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_test_cases.evaluation_test_cases_datasetId_idx_086b843b",
+    "label": "Create index \"evaluation_test_cases_datasetId_idx_086b843b\" on \"evaluation_test_cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_test_cases_datasetId_idx_086b843b",
+        "table": "evaluation_test_cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_test_cases_datasetId_idx_086b843b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_test_cases_datasetId_idx_086b843b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_test_cases_datasetId_idx_086b843b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_test_cases_datasetId_idx_086b843b\"",
+        "sql": "CREATE INDEX \"evaluation_test_cases_datasetId_idx_086b843b\" ON \"public\".\"evaluation_test_cases\" (\"datasetId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_test_cases_datasetId_idx_086b843b\" exists on \"evaluation_test_cases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_test_cases_datasetId_idx_086b843b\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_test_cases\"",
+          "btree",
+          "[\"datasetId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_test_cases.evaluation_test_cases_enabled_idx_7f014af8",
+    "label": "Create index \"evaluation_test_cases_enabled_idx_7f014af8\" on \"evaluation_test_cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_test_cases_enabled_idx_7f014af8",
+        "table": "evaluation_test_cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_test_cases_enabled_idx_7f014af8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_test_cases_enabled_idx_7f014af8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_test_cases_enabled_idx_7f014af8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_test_cases_enabled_idx_7f014af8\"",
+        "sql": "CREATE INDEX \"evaluation_test_cases_enabled_idx_7f014af8\" ON \"public\".\"evaluation_test_cases\" (\"enabled\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_test_cases_enabled_idx_7f014af8\" exists on \"evaluation_test_cases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_test_cases_enabled_idx_7f014af8\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_test_cases\"",
+          "btree",
+          "[\"enabled\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evaluation_test_cases.evaluation_test_cases_severity_idx_5b070f41",
+    "label": "Create index \"evaluation_test_cases_severity_idx_5b070f41\" on \"evaluation_test_cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evaluation_test_cases_severity_idx_5b070f41",
+        "table": "evaluation_test_cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evaluation_test_cases_severity_idx_5b070f41\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_test_cases_severity_idx_5b070f41\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evaluation_test_cases_severity_idx_5b070f41\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evaluation_test_cases_severity_idx_5b070f41\"",
+        "sql": "CREATE INDEX \"evaluation_test_cases_severity_idx_5b070f41\" ON \"public\".\"evaluation_test_cases\" (\"severity\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evaluation_test_cases_severity_idx_5b070f41\" exists on \"evaluation_test_cases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evaluation_test_cases_severity_idx_5b070f41\"",
+          "i",
+          "I",
+          "\"public\".\"evaluation_test_cases\"",
+          "btree",
+          "[\"severity\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.evaluation_datasets.evaluation_datasets_createdById_fkey",
+    "label": "Add foreign key \"evaluation_datasets_createdById_fkey\" on \"evaluation_datasets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "evaluation_datasets_createdById_fkey",
+        "table": "evaluation_datasets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"evaluation_datasets_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evaluation_datasets_createdById_fkey",
+          "public",
+          "\"public\".\"evaluation_datasets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"evaluation_datasets_createdById_fkey\" on \"evaluation_datasets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"evaluation_datasets_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"evaluation_datasets\"\nADD CONSTRAINT \"evaluation_datasets_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"evaluation_datasets_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "evaluation_datasets_createdById_fkey",
+          "public",
+          "\"public\".\"evaluation_datasets\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.evaluation_datasets.evaluation_datasets_workspaceId_fkey",
+    "label": "Add foreign key \"evaluation_datasets_workspaceId_fkey\" on \"evaluation_datasets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "evaluation_datasets_workspaceId_fkey",
+        "table": "evaluation_datasets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"evaluation_datasets_workspaceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evaluation_datasets_workspaceId_fkey",
+          "public",
+          "\"public\".\"evaluation_datasets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"evaluation_datasets_workspaceId_fkey\" on \"evaluation_datasets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"evaluation_datasets_workspaceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"evaluation_datasets\"\nADD CONSTRAINT \"evaluation_datasets_workspaceId_fkey\"\nFOREIGN KEY (\"workspaceId\")\nREFERENCES \"public\".\"workspaces\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"evaluation_datasets_workspaceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "evaluation_datasets_workspaceId_fkey",
+          "public",
+          "\"public\".\"evaluation_datasets\"",
+          "f",
+          "[\"workspaceId\"]",
+          "\"public\".\"workspaces\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.evaluation_results.evaluation_results_evaluationRunId_fkey",
+    "label": "Add foreign key \"evaluation_results_evaluationRunId_fkey\" on \"evaluation_results\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "evaluation_results_evaluationRunId_fkey",
+        "table": "evaluation_results"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"evaluation_results_evaluationRunId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evaluation_results_evaluationRunId_fkey",
+          "public",
+          "\"public\".\"evaluation_results\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"evaluation_results_evaluationRunId_fkey\" on \"evaluation_results\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"evaluation_results_evaluationRunId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"evaluation_results\"\nADD CONSTRAINT \"evaluation_results_evaluationRunId_fkey\"\nFOREIGN KEY (\"evaluationRunId\")\nREFERENCES \"public\".\"evaluation_runs\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"evaluation_results_evaluationRunId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "evaluation_results_evaluationRunId_fkey",
+          "public",
+          "\"public\".\"evaluation_results\"",
+          "f",
+          "[\"evaluationRunId\"]",
+          "\"public\".\"evaluation_runs\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.evaluation_results.evaluation_results_testCaseId_fkey",
+    "label": "Add foreign key \"evaluation_results_testCaseId_fkey\" on \"evaluation_results\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "evaluation_results_testCaseId_fkey",
+        "table": "evaluation_results"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"evaluation_results_testCaseId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evaluation_results_testCaseId_fkey",
+          "public",
+          "\"public\".\"evaluation_results\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"evaluation_results_testCaseId_fkey\" on \"evaluation_results\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"evaluation_results_testCaseId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"evaluation_results\"\nADD CONSTRAINT \"evaluation_results_testCaseId_fkey\"\nFOREIGN KEY (\"testCaseId\")\nREFERENCES \"public\".\"evaluation_test_cases\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"evaluation_results_testCaseId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "evaluation_results_testCaseId_fkey",
+          "public",
+          "\"public\".\"evaluation_results\"",
+          "f",
+          "[\"testCaseId\"]",
+          "\"public\".\"evaluation_test_cases\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.evaluation_runs.evaluation_runs_createdById_fkey",
+    "label": "Add foreign key \"evaluation_runs_createdById_fkey\" on \"evaluation_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "evaluation_runs_createdById_fkey",
+        "table": "evaluation_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"evaluation_runs_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evaluation_runs_createdById_fkey",
+          "public",
+          "\"public\".\"evaluation_runs\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"evaluation_runs_createdById_fkey\" on \"evaluation_runs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"evaluation_runs_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"evaluation_runs\"\nADD CONSTRAINT \"evaluation_runs_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"evaluation_runs_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "evaluation_runs_createdById_fkey",
+          "public",
+          "\"public\".\"evaluation_runs\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.evaluation_runs.evaluation_runs_datasetId_fkey",
+    "label": "Add foreign key \"evaluation_runs_datasetId_fkey\" on \"evaluation_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "evaluation_runs_datasetId_fkey",
+        "table": "evaluation_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"evaluation_runs_datasetId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evaluation_runs_datasetId_fkey",
+          "public",
+          "\"public\".\"evaluation_runs\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"evaluation_runs_datasetId_fkey\" on \"evaluation_runs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"evaluation_runs_datasetId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"evaluation_runs\"\nADD CONSTRAINT \"evaluation_runs_datasetId_fkey\"\nFOREIGN KEY (\"datasetId\")\nREFERENCES \"public\".\"evaluation_datasets\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"evaluation_runs_datasetId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "evaluation_runs_datasetId_fkey",
+          "public",
+          "\"public\".\"evaluation_runs\"",
+          "f",
+          "[\"datasetId\"]",
+          "\"public\".\"evaluation_datasets\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.evaluation_runs.evaluation_runs_scanId_fkey",
+    "label": "Add foreign key \"evaluation_runs_scanId_fkey\" on \"evaluation_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "evaluation_runs_scanId_fkey",
+        "table": "evaluation_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"evaluation_runs_scanId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evaluation_runs_scanId_fkey",
+          "public",
+          "\"public\".\"evaluation_runs\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"evaluation_runs_scanId_fkey\" on \"evaluation_runs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"evaluation_runs_scanId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"evaluation_runs\"\nADD CONSTRAINT \"evaluation_runs_scanId_fkey\"\nFOREIGN KEY (\"scanId\")\nREFERENCES \"public\".\"scans\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"evaluation_runs_scanId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "evaluation_runs_scanId_fkey",
+          "public",
+          "\"public\".\"evaluation_runs\"",
+          "f",
+          "[\"scanId\"]",
+          "\"public\".\"scans\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.evaluation_runs.evaluation_runs_workspaceId_fkey",
+    "label": "Add foreign key \"evaluation_runs_workspaceId_fkey\" on \"evaluation_runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "evaluation_runs_workspaceId_fkey",
+        "table": "evaluation_runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"evaluation_runs_workspaceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evaluation_runs_workspaceId_fkey",
+          "public",
+          "\"public\".\"evaluation_runs\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"evaluation_runs_workspaceId_fkey\" on \"evaluation_runs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"evaluation_runs_workspaceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"evaluation_runs\"\nADD CONSTRAINT \"evaluation_runs_workspaceId_fkey\"\nFOREIGN KEY (\"workspaceId\")\nREFERENCES \"public\".\"workspaces\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"evaluation_runs_workspaceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "evaluation_runs_workspaceId_fkey",
+          "public",
+          "\"public\".\"evaluation_runs\"",
+          "f",
+          "[\"workspaceId\"]",
+          "\"public\".\"workspaces\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.evaluation_test_cases.evaluation_test_cases_datasetId_fkey",
+    "label": "Add foreign key \"evaluation_test_cases_datasetId_fkey\" on \"evaluation_test_cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "evaluation_test_cases_datasetId_fkey",
+        "table": "evaluation_test_cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"evaluation_test_cases_datasetId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evaluation_test_cases_datasetId_fkey",
+          "public",
+          "\"public\".\"evaluation_test_cases\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"evaluation_test_cases_datasetId_fkey\" on \"evaluation_test_cases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"evaluation_test_cases_datasetId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"evaluation_test_cases\"\nADD CONSTRAINT \"evaluation_test_cases_datasetId_fkey\"\nFOREIGN KEY (\"datasetId\")\nREFERENCES \"public\".\"evaluation_datasets\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"evaluation_test_cases_datasetId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "evaluation_test_cases_datasetId_fkey",
+          "public",
+          "\"public\".\"evaluation_test_cases\"",
+          "f",
+          "[\"datasetId\"]",
+          "\"public\".\"evaluation_datasets\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

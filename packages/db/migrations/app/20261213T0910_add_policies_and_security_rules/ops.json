@@ -1,0 +1,990 @@
+[
+  {
+    "id": "table.policies",
+    "label": "Create table \"policies\"",
+    "summary": "Creates table \"policies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "policies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"policies\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"policies\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"policies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"policies\"",
+        "sql": "CREATE TABLE \"public\".\"policies\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" uuid NOT NULL,\n  \"description\" text,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"status\" text DEFAULT 'DRAFT' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"workspaceId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"policies_status_check_29df5947\" CHECK (\"status\" IN ('DRAFT', 'ACTIVE', 'ARCHIVED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"policies\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"policies\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"policies\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.policy_versions",
+    "label": "Create table \"policy_versions\"",
+    "summary": "Creates table \"policy_versions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "policy_versions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"policy_versions\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"policy_versions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"policy_versions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"policy_versions\"",
+        "sql": "CREATE TABLE \"public\".\"policy_versions\" (\n  \"changelog\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"policyId\" uuid NOT NULL,\n  \"publishedAt\" timestamptz(3),\n  \"status\" text DEFAULT 'DRAFT' NOT NULL,\n  \"version\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"policy_versions_status_check_bc64f66b\" CHECK (\"status\" IN ('DRAFT', 'PUBLISHED', 'ARCHIVED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"policy_versions\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"policy_versions\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"policy_versions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.security_rules",
+    "label": "Create table \"security_rules\"",
+    "summary": "Creates table \"security_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "security_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"security_rules\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"security_rules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"security_rules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"security_rules\"",
+        "sql": "CREATE TABLE \"public\".\"security_rules\" (\n  \"action\" text NOT NULL,\n  \"conditions\" json NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"enabled\" bool DEFAULT true NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"policyVersionId\" uuid NOT NULL,\n  \"priority\" int4 DEFAULT 100 NOT NULL,\n  \"ruleType\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"security_rules_action_check_dbd6f9a7\" CHECK (\"action\" IN ('ALLOW', 'BLOCK', 'REQUIRE_APPROVAL')),\n  CONSTRAINT \"security_rules_ruleType_check_ff08dc40\" CHECK (\"ruleType\" IN ('TOOL_PERMISSION', 'ARGUMENT_VALIDATION', 'RATE_LIMIT', 'DATA_PROTECTION', 'PROMPT_INJECTION', 'CUSTOM'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"security_rules\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"security_rules\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"security_rules\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.target_policies",
+    "label": "Create table \"target_policies\"",
+    "summary": "Creates table \"target_policies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "target_policies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"target_policies\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"target_policies\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"target_policies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"target_policies\"",
+        "sql": "CREATE TABLE \"public\".\"target_policies\" (\n  \"assignedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"assignedById\" uuid,\n  \"enabled\" bool DEFAULT true NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"policyId\" uuid NOT NULL,\n  \"targetId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"target_policies\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"target_policies\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"target_policies\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.policies.policies_workspaceId_name_key",
+    "label": "Add unique constraint on \"policies\" (workspaceId, name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "policies_workspaceId_name_key",
+        "table": "policies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"policies_workspaceId_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "policies_workspaceId_name_key",
+          "public",
+          "\"public\".\"policies\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"policies_workspaceId_name_key\" on \"policies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"policies_workspaceId_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"policies\" ADD CONSTRAINT \"policies_workspaceId_name_key\" UNIQUE (\"workspaceId\", \"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"policies_workspaceId_name_key\" exists on (workspaceId, name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "policies_workspaceId_name_key",
+          "public",
+          "\"public\".\"policies\"",
+          "u",
+          "[\"workspaceId\",\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.policy_versions.policy_versions_policyId_version_key",
+    "label": "Add unique constraint on \"policy_versions\" (policyId, version)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "policy_versions_policyId_version_key",
+        "table": "policy_versions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"policy_versions_policyId_version_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "policy_versions_policyId_version_key",
+          "public",
+          "\"public\".\"policy_versions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"policy_versions_policyId_version_key\" on \"policy_versions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"policy_versions_policyId_version_key\"",
+        "sql": "ALTER TABLE \"public\".\"policy_versions\" ADD CONSTRAINT \"policy_versions_policyId_version_key\" UNIQUE (\"policyId\", \"version\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"policy_versions_policyId_version_key\" exists on (policyId, version)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "policy_versions_policyId_version_key",
+          "public",
+          "\"public\".\"policy_versions\"",
+          "u",
+          "[\"policyId\",\"version\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.target_policies.target_policies_targetId_policyId_key",
+    "label": "Add unique constraint on \"target_policies\" (targetId, policyId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "target_policies_targetId_policyId_key",
+        "table": "target_policies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"target_policies_targetId_policyId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "target_policies_targetId_policyId_key",
+          "public",
+          "\"public\".\"target_policies\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"target_policies_targetId_policyId_key\" on \"target_policies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"target_policies_targetId_policyId_key\"",
+        "sql": "ALTER TABLE \"public\".\"target_policies\" ADD CONSTRAINT \"target_policies_targetId_policyId_key\" UNIQUE (\"targetId\", \"policyId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"target_policies_targetId_policyId_key\" exists on (targetId, policyId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "target_policies_targetId_policyId_key",
+          "public",
+          "\"public\".\"target_policies\"",
+          "u",
+          "[\"targetId\",\"policyId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.policies.policies_createdById_idx_8bf640ed",
+    "label": "Create index \"policies_createdById_idx_8bf640ed\" on \"policies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "policies_createdById_idx_8bf640ed",
+        "table": "policies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"policies_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"policies_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"policies_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"policies_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"policies_createdById_idx_8bf640ed\" ON \"public\".\"policies\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"policies_createdById_idx_8bf640ed\" exists on \"policies\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"policies_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"policies\"",
+          "btree",
+          "[\"createdById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.policies.policies_workspaceId_idx_ba65f874",
+    "label": "Create index \"policies_workspaceId_idx_ba65f874\" on \"policies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "policies_workspaceId_idx_ba65f874",
+        "table": "policies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"policies_workspaceId_idx_ba65f874\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"policies_workspaceId_idx_ba65f874\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"policies_workspaceId_idx_ba65f874\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"policies_workspaceId_idx_ba65f874\"",
+        "sql": "CREATE INDEX \"policies_workspaceId_idx_ba65f874\" ON \"public\".\"policies\" (\"workspaceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"policies_workspaceId_idx_ba65f874\" exists on \"policies\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"policies_workspaceId_idx_ba65f874\"",
+          "i",
+          "I",
+          "\"public\".\"policies\"",
+          "btree",
+          "[\"workspaceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.policy_versions.policy_versions_policyId_idx_17c369b7",
+    "label": "Create index \"policy_versions_policyId_idx_17c369b7\" on \"policy_versions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "policy_versions_policyId_idx_17c369b7",
+        "table": "policy_versions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"policy_versions_policyId_idx_17c369b7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"policy_versions_policyId_idx_17c369b7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"policy_versions_policyId_idx_17c369b7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"policy_versions_policyId_idx_17c369b7\"",
+        "sql": "CREATE INDEX \"policy_versions_policyId_idx_17c369b7\" ON \"public\".\"policy_versions\" (\"policyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"policy_versions_policyId_idx_17c369b7\" exists on \"policy_versions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"policy_versions_policyId_idx_17c369b7\"",
+          "i",
+          "I",
+          "\"public\".\"policy_versions\"",
+          "btree",
+          "[\"policyId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.security_rules.security_rules_policyVersionId_idx_f879f80e",
+    "label": "Create index \"security_rules_policyVersionId_idx_f879f80e\" on \"security_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "security_rules_policyVersionId_idx_f879f80e",
+        "table": "security_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"security_rules_policyVersionId_idx_f879f80e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"security_rules_policyVersionId_idx_f879f80e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"security_rules_policyVersionId_idx_f879f80e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"security_rules_policyVersionId_idx_f879f80e\"",
+        "sql": "CREATE INDEX \"security_rules_policyVersionId_idx_f879f80e\" ON \"public\".\"security_rules\" (\"policyVersionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"security_rules_policyVersionId_idx_f879f80e\" exists on \"security_rules\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"security_rules_policyVersionId_idx_f879f80e\"",
+          "i",
+          "I",
+          "\"public\".\"security_rules\"",
+          "btree",
+          "[\"policyVersionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.security_rules.security_rules_priority_idx_745dc344",
+    "label": "Create index \"security_rules_priority_idx_745dc344\" on \"security_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "security_rules_priority_idx_745dc344",
+        "table": "security_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"security_rules_priority_idx_745dc344\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"security_rules_priority_idx_745dc344\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"security_rules_priority_idx_745dc344\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"security_rules_priority_idx_745dc344\"",
+        "sql": "CREATE INDEX \"security_rules_priority_idx_745dc344\" ON \"public\".\"security_rules\" (\"priority\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"security_rules_priority_idx_745dc344\" exists on \"security_rules\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"security_rules_priority_idx_745dc344\"",
+          "i",
+          "I",
+          "\"public\".\"security_rules\"",
+          "btree",
+          "[\"priority\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.target_policies.target_policies_policyId_idx_17c369b7",
+    "label": "Create index \"target_policies_policyId_idx_17c369b7\" on \"target_policies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "target_policies_policyId_idx_17c369b7",
+        "table": "target_policies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"target_policies_policyId_idx_17c369b7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"target_policies_policyId_idx_17c369b7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"target_policies_policyId_idx_17c369b7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"target_policies_policyId_idx_17c369b7\"",
+        "sql": "CREATE INDEX \"target_policies_policyId_idx_17c369b7\" ON \"public\".\"target_policies\" (\"policyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"target_policies_policyId_idx_17c369b7\" exists on \"target_policies\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"target_policies_policyId_idx_17c369b7\"",
+          "i",
+          "I",
+          "\"public\".\"target_policies\"",
+          "btree",
+          "[\"policyId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.target_policies.target_policies_targetId_idx_9852d518",
+    "label": "Create index \"target_policies_targetId_idx_9852d518\" on \"target_policies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "target_policies_targetId_idx_9852d518",
+        "table": "target_policies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"target_policies_targetId_idx_9852d518\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"target_policies_targetId_idx_9852d518\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"target_policies_targetId_idx_9852d518\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"target_policies_targetId_idx_9852d518\"",
+        "sql": "CREATE INDEX \"target_policies_targetId_idx_9852d518\" ON \"public\".\"target_policies\" (\"targetId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"target_policies_targetId_idx_9852d518\" exists on \"target_policies\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"target_policies_targetId_idx_9852d518\"",
+          "i",
+          "I",
+          "\"public\".\"target_policies\"",
+          "btree",
+          "[\"targetId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.policies.policies_createdById_fkey",
+    "label": "Add foreign key \"policies_createdById_fkey\" on \"policies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "policies_createdById_fkey",
+        "table": "policies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"policies_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "policies_createdById_fkey",
+          "public",
+          "\"public\".\"policies\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"policies_createdById_fkey\" on \"policies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"policies_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"policies\"\nADD CONSTRAINT \"policies_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"policies_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "policies_createdById_fkey",
+          "public",
+          "\"public\".\"policies\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.policies.policies_workspaceId_fkey",
+    "label": "Add foreign key \"policies_workspaceId_fkey\" on \"policies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "policies_workspaceId_fkey",
+        "table": "policies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"policies_workspaceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "policies_workspaceId_fkey",
+          "public",
+          "\"public\".\"policies\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"policies_workspaceId_fkey\" on \"policies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"policies_workspaceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"policies\"\nADD CONSTRAINT \"policies_workspaceId_fkey\"\nFOREIGN KEY (\"workspaceId\")\nREFERENCES \"public\".\"workspaces\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"policies_workspaceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "policies_workspaceId_fkey",
+          "public",
+          "\"public\".\"policies\"",
+          "f",
+          "[\"workspaceId\"]",
+          "\"public\".\"workspaces\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.policy_versions.policy_versions_policyId_fkey",
+    "label": "Add foreign key \"policy_versions_policyId_fkey\" on \"policy_versions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "policy_versions_policyId_fkey",
+        "table": "policy_versions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"policy_versions_policyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "policy_versions_policyId_fkey",
+          "public",
+          "\"public\".\"policy_versions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"policy_versions_policyId_fkey\" on \"policy_versions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"policy_versions_policyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"policy_versions\"\nADD CONSTRAINT \"policy_versions_policyId_fkey\"\nFOREIGN KEY (\"policyId\")\nREFERENCES \"public\".\"policies\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"policy_versions_policyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "policy_versions_policyId_fkey",
+          "public",
+          "\"public\".\"policy_versions\"",
+          "f",
+          "[\"policyId\"]",
+          "\"public\".\"policies\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.security_rules.security_rules_policyVersionId_fkey",
+    "label": "Add foreign key \"security_rules_policyVersionId_fkey\" on \"security_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "security_rules_policyVersionId_fkey",
+        "table": "security_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"security_rules_policyVersionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "security_rules_policyVersionId_fkey",
+          "public",
+          "\"public\".\"security_rules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"security_rules_policyVersionId_fkey\" on \"security_rules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"security_rules_policyVersionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"security_rules\"\nADD CONSTRAINT \"security_rules_policyVersionId_fkey\"\nFOREIGN KEY (\"policyVersionId\")\nREFERENCES \"public\".\"policy_versions\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"security_rules_policyVersionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "security_rules_policyVersionId_fkey",
+          "public",
+          "\"public\".\"security_rules\"",
+          "f",
+          "[\"policyVersionId\"]",
+          "\"public\".\"policy_versions\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.target_policies.target_policies_policyId_fkey",
+    "label": "Add foreign key \"target_policies_policyId_fkey\" on \"target_policies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "target_policies_policyId_fkey",
+        "table": "target_policies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"target_policies_policyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "target_policies_policyId_fkey",
+          "public",
+          "\"public\".\"target_policies\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"target_policies_policyId_fkey\" on \"target_policies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"target_policies_policyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"target_policies\"\nADD CONSTRAINT \"target_policies_policyId_fkey\"\nFOREIGN KEY (\"policyId\")\nREFERENCES \"public\".\"policies\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"target_policies_policyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "target_policies_policyId_fkey",
+          "public",
+          "\"public\".\"target_policies\"",
+          "f",
+          "[\"policyId\"]",
+          "\"public\".\"policies\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.target_policies.target_policies_targetId_fkey",
+    "label": "Add foreign key \"target_policies_targetId_fkey\" on \"target_policies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "target_policies_targetId_fkey",
+        "table": "target_policies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"target_policies_targetId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "target_policies_targetId_fkey",
+          "public",
+          "\"public\".\"target_policies\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"target_policies_targetId_fkey\" on \"target_policies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"target_policies_targetId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"target_policies\"\nADD CONSTRAINT \"target_policies_targetId_fkey\"\nFOREIGN KEY (\"targetId\")\nREFERENCES \"public\".\"targets\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"target_policies_targetId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "target_policies_targetId_fkey",
+          "public",
+          "\"public\".\"target_policies\"",
+          "f",
+          "[\"targetId\"]",
+          "\"public\".\"targets\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
