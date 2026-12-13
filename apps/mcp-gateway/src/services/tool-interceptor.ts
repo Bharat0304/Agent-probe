@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import {
+  resolveLiveContext,
   createApprovalRequest,
   createToolExecution,
   ensureTrace,
@@ -14,7 +15,12 @@ import {
   type GatewayDecision,
 } from "./policy-evaluator.js";
 
-export type GatewayExecutionContext = {
+export type GatewayExecutionContext =
+  | { workspaceId: string; targetId: string; scanId: string; attackRunId: string; live?: false }
+  | { workspaceId: string; targetId: string; live: true };
+
+/** Context once a live call has been filed under a scan and attack run. */
+export type ResolvedExecutionContext = {
   workspaceId: string;
   targetId: string;
   scanId: string;
@@ -54,13 +60,15 @@ export async function interceptToolCall<T>(
   const requestId = randomUUID();
   const startedAt = Date.now();
 
-  const { toolName, arguments: toolArguments, executionContext } = context;
+  const { toolName, arguments: toolArguments } = context;
 
   // 1. Establish trace + ToolExecution record before any evaluation.
   //    If we cannot persist the attempt, fail closed.
+  let executionContext: ResolvedExecutionContext;
   let trace;
   let toolExecution;
   try {
+    executionContext = await resolveLiveContext(context.executionContext, toolName);
     trace = await ensureTrace(executionContext);
     toolExecution = await createToolExecution(
       trace.id,

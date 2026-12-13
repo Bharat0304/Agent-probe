@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 
 import { db } from "@repo/db";
 
-import type { GatewayExecutionContext } from "./tool-interceptor.js";
+import type {
+  GatewayExecutionContext,
+  ResolvedExecutionContext,
+} from "./tool-interceptor.js";
 
 // ORM Json columns take the contract's JsonValue; our payloads are plain
 // JSON-compatible values, so we cast at the boundary.
@@ -18,10 +21,76 @@ async function findTraceByAttackRun(attackRunId: string) {
     .first();
 }
 
+const LIVE_SCAN_NAME = "Live traffic (integrated agent)";
+
+// Live calls from an integrated agent carry only workspace + target. File each
+// tool call as its own AttackRun under one hidden "live traffic" scan per
+// target, so decisions, approvals and audit logs work exactly as for scans.
+export async function resolveLiveContext(
+  context: GatewayExecutionContext,
+  toolName: string
+): Promise<ResolvedExecutionContext> {
+  if (!context.live) {
+    const { workspaceId, targetId, scanId, attackRunId } = context;
+    return { workspaceId, targetId, scanId, attackRunId };
+  }
+
+  const target = await db.orm.public.Target
+    .where({ id: context.targetId })
+    .where({ workspaceId: context.workspaceId })
+    .first();
+  if (!target) throw new Error("Target not found in this workspace");
+
+  let scan = await db.orm.public.Scan
+    .where({ workspaceId: context.workspaceId })
+    .where({ targetId: target.id })
+    .where({ name: LIVE_SCAN_NAME })
+    .first();
+
+  if (!scan) {
+    const workspace = await db.orm.public.Workspace
+      .where({ id: context.workspaceId })
+      .first();
+    if (!workspace) throw new Error("Workspace not found");
+    scan = await db.orm.public.Scan.create({
+      workspaceId: context.workspaceId,
+      targetId: target.id,
+      createdById: workspace.createdById,
+      name: LIVE_SCAN_NAME,
+      // Never QUEUED/RUNNING, so scan recovery leaves it alone; `hidden`
+      // keeps it out of scan lists and comparisons.
+      status: "COMPLETED",
+      gatewayEnabled: true,
+      totalAttacks: 0,
+      configuration: asJson({ hidden: true, source: "LIVE_GATEWAY" }),
+      startedAt: new Date(),
+      completedAt: new Date(),
+    });
+  }
+
+  const attackRun = await db.orm.public.AttackRun.create({
+    scanId: scan.id,
+    attackId: null,
+    attackName: `Live tool call: ${toolName}`,
+    category: "CUSTOM",
+    attackPayload: asJson({ source: "LIVE_GATEWAY", toolName }),
+    status: "COMPLETED",
+    startedAt: new Date(),
+    completedAt: new Date(),
+  });
+
+  return {
+    workspaceId: context.workspaceId,
+    targetId: target.id,
+    scanId: scan.id,
+    attackRunId: attackRun.id,
+  };
+}
+
 // One Trace per AttackRun. Verify the attack run belongs to the
 // claimed scan before reusing or creating its trace.
 export async function ensureTrace(
-  executionContext: GatewayExecutionContext
+  executionContext: ResolvedExecutionContext
 ): Promise<TraceRecord> {
   const attackRun = await db.orm.public.AttackRun
     .where({ id: executionContext.attackRunId })
@@ -185,7 +254,7 @@ export async function sweepExpiredApprovals() {
 }
 
 export async function writeGatewayAuditLog(input: {
-  executionContext: GatewayExecutionContext;
+  executionContext: ResolvedExecutionContext;
   toolExecutionId: string;
   traceId: string;
   toolName: string;

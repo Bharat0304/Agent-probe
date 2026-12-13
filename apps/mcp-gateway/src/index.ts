@@ -17,14 +17,22 @@ function headerValue(req: Request, name: string): string | undefined {
 }
 
 function getExecutionContext(req: Request): GatewayExecutionContext {
-  const workspaceId =
-    headerValue(req, "x-ap-workspace-id") ?? process.env.AGENTPROBE_WORKSPACE_ID;
-  const targetId =
-    headerValue(req, "x-ap-target-id") ?? process.env.AGENTPROBE_TARGET_ID;
-  const scanId =
-    headerValue(req, "x-ap-scan-id") ?? process.env.AGENTPROBE_SCAN_ID;
-  const attackRunId =
-    headerValue(req, "x-ap-attack-run-id") ?? process.env.AGENTPROBE_ATTACK_RUN_ID;
+  const hWorkspace = headerValue(req, "x-ap-workspace-id");
+  const hTarget = headerValue(req, "x-ap-target-id");
+  const hScan = headerValue(req, "x-ap-scan-id");
+  const hAttackRun = headerValue(req, "x-ap-attack-run-id");
+
+  // Live traffic from an integrated agent (e.g. a customer's chatbot): it
+  // identifies only its workspace and target. The gateway files each tool call
+  // under a hidden "live traffic" scan (see resolveLiveContext).
+  if (hWorkspace && hTarget && !hScan && !hAttackRun) {
+    return { workspaceId: hWorkspace, targetId: hTarget, live: true };
+  }
+
+  const workspaceId = hWorkspace ?? process.env.AGENTPROBE_WORKSPACE_ID;
+  const targetId = hTarget ?? process.env.AGENTPROBE_TARGET_ID;
+  const scanId = hScan ?? process.env.AGENTPROBE_SCAN_ID;
+  const attackRunId = hAttackRun ?? process.env.AGENTPROBE_ATTACK_RUN_ID;
 
   if (!workspaceId || !targetId || !scanId || !attackRunId) {
     throw new Error("Missing AgentProbe execution context");
