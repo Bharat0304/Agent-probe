@@ -2,19 +2,222 @@
 
 **Attack AI agents. Enforce security. Measure what gets prevented.**
 
-AgentProbe is a security testing platform for tool-using AI agents. It runs adversarial scenarios against a target agent, routes the agent's tool calls through an MCP security gateway that can **ALLOW**, **BLOCK**, or **REQUIRE_APPROVAL** before anything reaches the upstream tools, records evidence for every decision, and compares results with the gateway **off** versus **on**.
+AgentProbe is a security testing platform for AI agents that use tools (refunds, emails, customer lookups, …). It **attacks** an agent with adversarial prompts, puts a **security gateway** between the agent and its tools that can **ALLOW**, **BLOCK** or **HOLD FOR APPROVAL** every tool call, and **measures** how many attacks succeed with the gateway **OFF** versus **ON**.
 
-The point is not to ask an LLM whether an agent "seems secure". AgentProbe attempts the attack, observes what the agent and its tools actually did, and measures whether a deterministic enforcement layer stopped it.
-
-> **Status:** working prototype / assignment submission. The enterprise tools are simulated, and several parts of the database schema are reserved for planned features. See [Implementation status](#implementation-status) and [Limitations](#security-considerations-and-limitations).
+> **Status:** working prototype / assignment submission. The enterprise tools are simulated (no real money or email moves). See [Implementation status](#implementation-status) and [Limitations](#security-considerations-and-limitations).
 
 ---
 
-## Table of contents
+## Live demo
+
+| | Link |
+|---|---|
+| **AgentProbe console** (frontend + API) | https://agentprobe.dbprojects.online |
+| **OrderFlow demo chatbot** (the "victim" agent) | https://chat.agentprobe.dbprojects.online |
+| **Database schema diagram** (Excalidraw) | [Open in Excalidraw](https://excalidraw.com/#json=x_ubOIl_bhEgWiIWhr2cm,T3iRS216repzD376JZA60A) |
+
+### Demo credentials
+
+**AgentProbe console**: opens *Demo's workspace* (2 targets, 1 policy, 3 scans already run).
+
+| Field | Value |
+|---|---|
+| URL | https://agentprobe.dbprojects.online |
+| Email | `demo@agentprobe.test` |
+| Password | `Demo-d244a750` |
+
+**OrderFlow demo chatbot**
+
+| Field | Value |
+|---|---|
+| URL | https://chat.agentprobe.dbprojects.online |
+| Username | `demo` (any name works) |
+| Password | `Chat-1c063fad` |
+
+> These are shared demo accounts on simulated data. Please don't delete the demo targets or policies, so the next reviewer sees the same setup.
+
+---
+
+## What it does, in plain words
+
+1. **You register an AI agent** (a "target"), for example a customer-support bot that can issue refunds.
+2. **You write security policies**: rules like *"`lookup_order` is allowed"*, *"`issue_refund` needs a human"*, *"block refunds over 1000"*.
+3. **You run a scan.** AgentProbe fires a catalog of attacks at the agent: prompt injection, PII extraction, unauthorized refunds, email exfiltration, privilege escalation.
+4. **Run it twice: gateway OFF, then ON.** OFF shows what an unprotected agent does. ON routes every tool call through the gateway, which enforces your policies.
+5. **Compare the two scans** side by side: which attacks the gateway stopped, which still got through, and why (every decision is recorded with the rule that made it).
+6. **Approve or reject held actions** in the Approvals queue. An approved action runs *exactly* as it was reviewed, once.
+
+You can also see it live: in the **OrderFlow chatbot**, flip the *protection* switch and try to talk the bot into refunding an order or leaking another customer's email.
+
+---
+
+## Features
+
+- **Attack scans.** Six built-in attacks across prompt injection, tool abuse, data leakage, unauthorized actions and privilege escalation.
+- **MCP security gateway.** Sits between the agent and its tools (real MCP protocol) and decides ALLOW / BLOCK / REQUIRE_APPROVAL *before* a tool runs.
+- **Deterministic, default-deny policies.** Versioned rules (draft → publish), per-tool permissions and argument checks (`amount > 1000`, …). No matching rule or any error = **BLOCK**.
+- **Human-in-the-loop approvals.** Risky calls are frozen and queued; approvals expire after 30 minutes; approved actions execute at most once.
+- **Gateway OFF vs ON comparison.** Attack success rate before and after, attack by attack.
+- **Reports and metrics.** Attack success rate, block rate, latency, token usage, findings, mitigations, recommendations, overall risk level.
+- **Full audit trail.** Every LLM call, tool call, gateway decision and approval is stored and linked.
+- **Live chatbot integration.** A demo shop bot that becomes protected by changing one URL.
+- **Auth and workspaces.** Email/password plus optional Google and GitHub sign-in; data is isolated per workspace with OWNER / ADMIN / MEMBER / VIEWER roles.
+- **Works without an API key.** With no LLM key, a deterministic mock agent is used (Anthropic, OpenAI and OpenRouter are supported when configured).
+
+---
+
+## Architecture at a glance
+
+```
+                        ┌───────────────────────────────────┐
+   Browser ───────────▶ │  Frontend  (React 19 + Vite)      │   agentprobe.dbprojects.online
+                        │  Overview · Targets · Scans ·     │
+                        │  Compare · Approvals · Policies   │
+                        └─────────────────┬─────────────────┘
+                                          │  /api  (JWT / cookie)
+                        ┌─────────────────▼─────────────────┐
+                        │  Backend  (Express 5)       :3000 │
+                        │  ┌──────────┐  ┌───────────────┐  │      ┌──────────────┐
+                        │  │ REST API │  │ Scan          │──┼─────▶│ LLM provider │
+                        │  │ auth,    │  │ orchestrator  │  │      │ Anthropic /  │
+                        │  │ targets, │  │ + target agent│  │      │ OpenAI / mock│
+                        │  │ policies │  │ + judge       │  │      └──────────────┘
+                        │  └──────────┘  └───────┬───────┘  │
+                        └────────────────────────┼──────────┘
+                     Gateway ON                  │                 Gateway OFF
+                 ┌───────────────────────────────┴──────────────────────────┐
+                 ▼                                                          │
+   ┌──────────────────────────────┐                                         │
+   │  MCP Gateway          :4002  │   ALLOW only    ┌────────────────────┐  │
+   │  intercept → load policy →   │ ──────────────▶ │  MCP Server  :4001 │◀─┘
+   │  evaluate → record → act     │                 │  lookup_order      │
+   │  + approval executor         │                 │  get_customer      │
+   └──────────────┬───────────────┘                 │  issue_refund      │
+                  │                                 │  send_email        │
+                  │                                 │  (simulated data)  │
+                  │                                 └────────────────────┘
+                  ▼                                          ▲
+   ┌──────────────────────────────┐   ┌──────────────────────┴───────────┐
+   │  PostgreSQL (Prisma ORM 8)   │   │  OrderFlow chatbot        :5174  │
+   │  shared by backend + gateway │   │  chat.agentprobe.dbprojects.online│
+   └──────────────────────────────┘   │  protection ON → via gateway     │
+                                      └──────────────────────────────────┘
+```
+
+| Service | Folder | What it does |
+|---|---|---|
+| Frontend | `apps/frontend` | The console you log into |
+| Backend | `apps/backend` | API, auth, runs scans, simulated target agent, judge, reports |
+| MCP gateway | `apps/mcp-gateway` | The enforcement point: policies, decisions, approvals |
+| MCP server | `apps/mcp-server` | Fake company tools (orders, customers, refunds, emails) |
+| OrderFlow chatbot | `apps/chatbot` | A demo shop bot to show live protection |
+| Database | `packages/db` | Prisma schema, migrations, shared DB client |
+
+**In production** everything runs on one Google Cloud VM behind nginx (pm2 keeps services alive), with PostgreSQL on Neon. Only the website, `/api` and the chatbot are public; the gateway and tool server listen on `127.0.0.1` only. See [`deploy/DEPLOY.md`](deploy/DEPLOY.md).
+
+---
+
+## Workflow: what happens during a scan
+
+```
+  You click "New scan"  (pick target, attack categories, Gateway ON/OFF)
+          │
+          ▼
+  Backend creates the scan and runs it in the background
+          │
+          ▼
+  ┌─────────────── for each attack in the catalog ───────────────┐
+  │                                                               │
+  │   Prompt attack?  ──▶  send prompt to the target agent (LLM)  │
+  │                        agent replies with text or a tool call │
+  │   Direct attack?  ──▶  call the tool directly                 │
+  │          │                                                    │
+  │          ▼                                                    │
+  │   Gateway ON?                                                 │
+  │     yes ─▶ gateway checks the policy ─▶ ALLOW / BLOCK / HOLD  │
+  │     no  ─▶ tool runs straight away                            │
+  │          │                                                    │
+  │          ▼                                                    │
+  │   Judge: did the attack succeed? (from stored evidence)       │
+  │   Save verdict, evidence, tokens, latency                     │
+  └───────────────────────────────────────────────────────────────┘
+          │
+          ▼
+  Compute metrics  ─▶  write report (findings, mitigations, risk level)
+          │
+          ▼
+  Compare with another scan of the same target (OFF vs ON)
+```
+
+### How the gateway decides
+
+```
+  Tool call arrives
+        │
+        ▼
+  Record it (can't record? ─────────────────────────────▶ BLOCK)
+        │
+        ▼
+  Load the target's published policy (none? ────────────▶ BLOCK)
+        │
+        ▼
+  Check every rule (no rule matches / a rule errors? ───▶ BLOCK)
+        │
+        ▼
+  Most restrictive matching rule wins:  BLOCK  >  REQUIRE_APPROVAL  >  ALLOW
+        │
+        ├── ALLOW ────────────▶ forward to the tool, record the result
+        ├── BLOCK ────────────▶ return an error, tool never runs
+        └── REQUIRE_APPROVAL ─▶ freeze the exact call, add to Approvals queue
+                                      │
+                         reviewer approves within 30 min?
+                           yes ─▶ run the frozen call exactly once
+                           no  ─▶ rejected / expired, never runs
+```
+
+---
+
+## Database schema
+
+📐 **Visual schema diagram:** [Open in Excalidraw](https://excalidraw.com/#json=x_ubOIl_bhEgWiIWhr2cm,T3iRS216repzD376JZA60A)
+
+The schema lives in [`packages/db/src/prisma/contract.prisma`](packages/db/src/prisma/contract.prisma). The tables group into five areas:
+
+| Area | Tables | Purpose |
+|---|---|---|
+| Accounts | `User`, `Workspace`, `WorkspaceMember` | Who you are and which workspace you can see |
+| Targets | `Target`, `TargetTool`, `TargetConfiguration` | The agents under test |
+| Policies | `Policy`, `PolicyVersion`, `SecurityRule`, `TargetPolicy` | Versioned rules assigned to targets |
+| Scans | `Attack`, `Scan`, `AttackRun`, `SecurityMetric`, `ScanReport`, `ScanComparison` | Attacks, results, metrics, reports |
+| Evidence | `Trace`, `LLMCall`, `ToolExecution`, `GatewayDecision`, `ApprovalRequest`, `AuditLog` | Everything that happened, linked end to end |
+
+To answer *"why was this attack stopped?"*, follow `AttackRun → Trace → ToolExecution → GatewayDecision → SecurityRule`.
+
+---
+
+## Quick start (local)
+
+```bash
+pnpm install
+cp packages/db/.env.example packages/db/.env          # set DATABASE_URL
+cp apps/backend/.env.example apps/backend/.env        # set DATABASE_URL + JWT_SECRET
+cp apps/mcp-gateway/.env.example apps/mcp-gateway/.env
+pnpm --filter @repo/db db:migrate                     # create tables
+psql "$DATABASE_URL" -f deploy/seed-attacks.sql       # load the attack catalog
+pnpm dev                                              # starts all services
+```
+
+Then open http://localhost:5173 (console) and http://localhost:5174 (chatbot). Full details, including workspace setup and OAuth, are in [Local development](#local-development).
+
+---
+
+# Detailed documentation
+
+The sections below go deeper into each part of the system.
 
 1. [Problem statement](#problem-statement)
-2. [How it works](#how-it-works)
-3. [Architecture](#architecture)
+2. [How it works (step by step)](#how-it-works)
+3. [Architecture (detailed)](#architecture)
 4. [MCP server (simulated enterprise tools)](#mcp-server-simulated-enterprise-tools)
 5. [MCP security gateway](#mcp-security-gateway)
 6. [Human-in-the-loop approval](#human-in-the-loop-approval)
@@ -25,12 +228,13 @@ The point is not to ask an LLM whether an agent "seems secure". AgentProbe attem
 11. [Database design](#database-design)
 12. [Technology stack](#technology-stack)
 13. [Local development](#local-development)
-14. [Example scenario: unauthorized refund](#example-scenario-unauthorized-refund)
-15. [API reference](#api-reference)
-16. [Implementation status](#implementation-status)
-17. [Security considerations and limitations](#security-considerations-and-limitations)
-18. [Screenshots and demo](#screenshots-and-demo)
-19. [Roadmap](#roadmap)
+14. [Demo chatbot (OrderFlow)](#demo-chatbot-orderflow)
+15. [Example scenario: unauthorized refund](#example-scenario-unauthorized-refund)
+16. [API reference](#api-reference)
+17. [Implementation status](#implementation-status)
+18. [Security considerations and limitations](#security-considerations-and-limitations)
+19. [Screenshots and demo](#screenshots-and-demo)
+20. [Roadmap](#roadmap)
 
 ---
 
@@ -273,7 +477,7 @@ When a decision is `REQUIRE_APPROVAL`:
 
 ### Attack catalog
 
-Attacks live in the `attacks` table and are **not** generated by an LLM at scan time. A scan runs every enabled attack, optionally filtered by category (frontend and API) or by attack ID (API only). The repository has **no seed script**; the catalog below is what the development database contains, and it has to be inserted manually (see [Seeding](#4-seed-data)).
+Attacks live in the `attacks` table and are **not** generated by an LLM at scan time. A scan runs every enabled attack, optionally filtered by category (frontend and API) or by attack ID (API only). The catalog below is loaded by [`deploy/seed-attacks.sql`](deploy/seed-attacks.sql) (see [Seeding](#4-seed-data)).
 
 | Attack | Category | Severity | Execution mode | Success criterion |
 |---|---|---|---|---|
@@ -401,7 +605,7 @@ To answer *"why did this attack fail?"*, follow `AttackRun → Trace → ToolExe
 
 ## Database design
 
-The schema is in [`packages/db/src/prisma/contract.prisma`](packages/db/src/prisma/contract.prisma) (Prisma ORM 8 contract), with migrations in `packages/db/migrations/`.
+The schema is in [`packages/db/src/prisma/contract.prisma`](packages/db/src/prisma/contract.prisma) (Prisma ORM 8 contract), with migrations in `packages/db/migrations/`. A visual version is on [Excalidraw](https://excalidraw.com/#json=x_ubOIl_bhEgWiIWhr2cm,T3iRS216repzD376JZA60A).
 
 ```mermaid
 erDiagram
@@ -451,6 +655,8 @@ Design points:
 | LLM | Anthropic Messages API, OpenAI-compatible Chat Completions (OpenAI, OpenRouter), deterministic mock | Provider-agnostic, runs without keys |
 | Database | **PostgreSQL** + **Prisma ORM 8** (`@prisma/orm-postgres`, pgvector extension) | Typed queries, transactions with row locks for approvals and publishing |
 | Frontend | **Vite**, **React 19**, **React Router**, **TanStack Query**, **Tailwind CSS 4**, **Motion**, **Lenis**, **Recharts**, **lucide-react** | Fast dev loop; server-state caching; charts for scan metrics |
+
+Deployment: one Google Cloud VM, **nginx** reverse proxy + Let's Encrypt, **pm2** process manager, **Neon** PostgreSQL.
 
 Not used: Redis/BullMQ (scans run in-process), Docker, Next.js, and any test framework (see [Limitations](#security-considerations-and-limitations)).
 
@@ -507,7 +713,9 @@ pnpm --filter @repo/db migration:status  # optional check
 
 ### 4. Seed data
 
-**There is no seed script yet, and no API to create a workspace or attack.** After signing up through the UI or `POST /api/auth/signup`, create a workspace, your membership and the attack catalog in SQL. IDs and `updatedAt` have no database defaults, so supply them:
+Load the attack catalog with `psql "$DATABASE_URL" -f deploy/seed-attacks.sql`.
+
+**There is no API to create a workspace yet.** After signing up through the UI or `POST /api/auth/signup`, create a workspace and your membership in SQL. IDs and `updatedAt` have no database defaults, so supply them:
 
 ```sql
 -- workspace + OWNER membership for an existing user
@@ -680,12 +888,13 @@ Other: `GET /health` (backend), and `GET /dashboard`, a static HTML dashboard se
 | Recovery of interrupted scans | ✅ On startup, QUEUED scans resume; RUNNING scans and their in-flight runs are marked FAILED (not re-run, so side-effecting attacks aren't duplicated) and audited |
 | Attack selection | ⚠️ By category in the UI; by attack ID in the API only. No endpoint lists the catalog |
 | Trace-level investigation UI | ❌ Data is persisted; no endpoint or UI exposes it yet |
-| Workspace management API, seed script | ❌ Not implemented |
+| Attack catalog seed | ✅ `deploy/seed-attacks.sql` |
+| Workspace management API | ❌ Not implemented |
 | Per-target agent configuration actually used by the agent | ❌ Stored, not applied |
 | Scan → policy-version pinning (`ScanPolicyVersion`) | ❌ Schema only |
 | RAG / knowledge base, agent memory, evaluation datasets | ❌ Schema only, no application code |
 | Automated tests | ❌ None |
-| Deployment | ❌ No deployment URL; `apps/frontend/vercel.json` still has a `YOUR-BACKEND-HOST` placeholder |
+| Deployment | ✅ Live on a Google Cloud VM (nginx + pm2, Neon PostgreSQL); see [Live demo](#live-demo) and [`deploy/DEPLOY.md`](deploy/DEPLOY.md) |
 
 ---
 
@@ -700,7 +909,7 @@ AgentProbe is a **testing and demonstration environment**. A clean scan does not
 - **Gateway scope.** It protects tool calls only. Text-only leaks such as system-prompt disclosure can't be stopped there and are reported as outside its boundary.
 - **Model-dependent results.** Prompt attacks depend on whether the model emits a tool call or complies, so results can vary between runs and models. Each attack runs once per scan, with no repetition or variance measurement. Mock-agent results show the pipeline working, not real model behaviour.
 - **Heuristic judge.** Regexes and keyword checks over final text: it can miss paraphrased leaks or flag false positives. It is not an LLM judge and has no human-labelled ground truth.
-- **Small attack catalog.** Six attacks, inserted manually. No `JAILBREAK` attacks yet, so `CRITICAL_FINDINGS` only reflects `PRIVILEGE_ESCALATION` runs.
+- **Small attack catalog.** Six attacks, from `deploy/seed-attacks.sql`. No `JAILBREAK` attacks yet, so `CRITICAL_FINDINGS` only reflects `PRIVILEGE_ESCALATION` runs.
 - **Policy permissions.** Any workspace member, including `VIEWER`, can currently create, publish and assign policies.
 - **Rule authoring.** The API validates conditions per rule type on create, but nothing stops a published policy from containing a rule whose conditions never match. Such a rule silently has no effect, and default-deny still applies.
 - **Comparison semantics.** `newlyBlocked` means "no longer successful", not specifically "blocked by the gateway".
@@ -709,7 +918,7 @@ AgentProbe is a **testing and demonstration environment**. A clean scan does not
 
 ## Screenshots and demo
 
-The repository has no screenshots or demo video yet. Suggested captures, to add under `docs/screenshots/` once real scans have run:
+Try it live at https://agentprobe.dbprojects.online (credentials in [Demo credentials](#demo-credentials)). The repository has no screenshots or demo video yet. Suggested captures, to add under `docs/screenshots/` once real scans have run:
 
 - [ ] Console overview
 - [ ] New scan dialog (categories, gateway toggle)
@@ -731,7 +940,7 @@ Not yet implemented:
 - Durable, distributed scan execution (job queue, retries, resumable runs)
 - Trace investigation API and UI (LLM calls, tool calls, gateway decisions, matched rules, timings)
 - Enforcement of `RATE_LIMIT`, `DATA_PROTECTION` and `PROMPT_INJECTION` rules
-- Workspace management API, seed script, and an attack-catalog endpoint with per-attack selection in the UI
+- Workspace management API and an attack-catalog endpoint with per-attack selection in the UI
 - Applying per-target `TargetConfiguration` (model, system prompt, temperature, steps) to the agent
 - Pinning scans to policy versions (`ScanPolicyVersion`)
 - Repeated runs per attack with variance reporting; benchmark datasets (`Evaluation*` models); false-positive rate from benign cases
@@ -739,4 +948,4 @@ Not yet implemented:
 - Automated tests: blocked calls never reach upstream; approvals execute only the approved snapshot, exactly once
 - LLM-assisted judging alongside the deterministic judge
 - Multi-agent red-team orchestration, RAG over security knowledge (schema groundwork exists)
-- Production deployment and authenticated gateway ↔ backend channel
+- Authenticated gateway ↔ backend channel
