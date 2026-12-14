@@ -171,18 +171,22 @@ Deploying to a server: see [`deploy/DEPLOY.md`](deploy/DEPLOY.md).
 
 ---
 
-## Known limitations
+## Known limitations and future improvements
 
-- **Fake tools.** Orders, refunds and emails are simulated in memory; nothing real happens, and the data resets on restart.
-- **Scans always attack the built-in bot.** A target's URL is saved but not used yet. Every scan attacks the built-in RefundBot.
-- **The gateway is private.** It only knows the 4 demo tools, listens on the server only, and has no login between services.
-- **Only 2 rule types are enforced:** tool permission and argument checks. Rate-limit, data-protection and prompt-injection rules are accepted by the API, but any call checked against them is blocked.
-- **Policies are created through the API.** The Policies page only displays them.
-- **No streaming.** The chatbot shows the full reply at once, and there is no stop button.
-- **The bot's JSON tool call is read with `JSON.parse`,** not checked against a Zod schema.
-- **Results depend on the AI model.** Chat attacks can give different results between runs; each attack runs once per scan.
-- **Judge uses keyword checks,** so it can miss a leak that's reworded.
-- **No automated tests yet.**
+This version is scoped to one realistic use case: a customer-support agent with **a focused set of 4 tools** (order lookup, customer lookup, refunds, email). That's enough to show every security path end to end. Here is where it goes next:
+
+| Area | Current scope | Next improvement |
+|---|---|---|
+| Agent tools | One support agent with 4 tools on a sandbox tool server, so attacks never touch real money or email | Connect to real tool servers; read each agent's tool list automatically |
+| What scans attack | The built-in support agent (RefundBot) | Attack any agent by its URL, with an API key per target |
+| Gateway access | Runs privately on the server for the demo agents | Public endpoint with per-workspace API keys, so any MCP-based agent can route through it |
+| Rule types | Tool permission and argument checks are enforced; other rule types are blocked by default (safe side) | Enforce rate-limit, data-protection and prompt-injection rules |
+| Policy editing | Created through the API, shown in the console | A policy editor in the console |
+| Chat experience | The full reply appears at once | Streaming replies with a stop button |
+| Output checking | The agent's tool-call JSON is parsed and checked by the tools | A Zod schema for every agent reply |
+| Consistency | Each attack runs once per scan; AI answers can vary | Run each attack several times and report how consistent the results are |
+| Judging | Fixed checks on what actually happened | Add an AI judge alongside, for reworded leaks |
+| Testing | Tested by hand and with dev scripts | Automated tests for the gateway and approvals |
 
 ---
 
