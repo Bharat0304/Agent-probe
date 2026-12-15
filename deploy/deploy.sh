@@ -25,6 +25,8 @@ pnpm --filter @repo/chatbot build
 echo "→ Publishing the website to /var/www/agentprobe"
 sudo mkdir -p /var/www/agentprobe
 sudo rsync -a --delete apps/frontend/dist/ /var/www/agentprobe/
+# rsync -a keeps the build's permissions; nginx (www-data) must be able to read them
+sudo chmod -R a+rX /var/www/agentprobe
 
 echo "→ Starting / reloading services"
 if pm2 describe backend >/dev/null 2>&1; then
