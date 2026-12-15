@@ -12,6 +12,7 @@ AgentProbe tests AI agents that use tools (refunds, emails, customer lookups). I
 
 | | Link |
 |---|---|
+| **Demo video** | [Watch on Google Drive](https://drive.google.com/file/d/1yyZLK-nzIJBqPTTQoxPGzVUnXuu-AWWN/view?usp=sharing) |
 | **AgentProbe console** | https://agentprobe.dbprojects.online |
 | **OrderFlow demo chatbot** | https://chat.agentprobe.dbprojects.online |
 | **Database schema** | [Open in Excalidraw](https://excalidraw.com/#json=x_ubOIl_bhEgWiIWhr2cm,T3iRS216repzD376JZA60A) |
