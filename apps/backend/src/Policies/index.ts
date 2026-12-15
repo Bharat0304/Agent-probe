@@ -191,7 +191,8 @@ policyRouter.get('/policies', async (req, res, next) => {
       .orderBy((p) => p.createdAt.desc())
       .all();
 
-    return res.json({ policies });
+    // canManage lets the console show or hide its editing controls.
+    return res.json({ policies, canManage: MANAGER_ROLES.has(ws.role) });
   } catch (err) {
     return next(err);
   }
@@ -210,7 +211,24 @@ policyRouter.get('/policies/:id', async (req, res, next) => {
       )
       .first();
 
-    return res.json({ policy });
+    const assignments = await db.orm.public.TargetPolicy
+      .where({ policyId: found.policy.id })
+      .include('target')
+      .all();
+
+    return res.json({
+      policy: {
+        ...policy,
+        assignments: assignments
+          .filter((a) => a.target && a.target.status !== 'ARCHIVED')
+          .map((a) => ({
+            id: a.id,
+            targetId: a.targetId,
+            targetName: a.target!.name,
+            enabled: a.enabled,
+          })),
+      },
+    });
   } catch (err) {
     return next(err);
   }
@@ -377,6 +395,39 @@ policyRouter.patch('/policies/:id/versions/:versionId/rules/:ruleId', async (req
       .update(stripUndefined(body));
 
     return res.json({ rule: updated });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// DELETE /policies/:id/versions/:versionId/rules/:ruleId — remove a rule (draft versions only)
+policyRouter.delete('/policies/:id/versions/:versionId/rules/:ruleId', async (req, res, next) => {
+  try {
+    const found = await findWorkspacePolicy(req, res);
+    if (!found) return;
+    if (!requirePolicyManager(found.role, res)) return;
+
+    const version = await findPolicyVersion(found.policy.id, paramId(req, 'versionId'));
+    if (!version) {
+      return res.status(404).json({ error: 'Policy version not found' });
+    }
+    if (version.status !== 'DRAFT') {
+      return res.status(409).json({ error: 'Only draft policy versions can be modified' });
+    }
+
+    const ruleId = paramId(req, 'ruleId');
+    const rule = isUuid(ruleId)
+      ? await db.orm.public.SecurityRule
+          .where({ id: ruleId })
+          .where({ policyVersionId: version.id })
+          .first()
+      : null;
+    if (!rule) {
+      return res.status(404).json({ error: 'Rule not found' });
+    }
+
+    await db.orm.public.SecurityRule.where({ id: rule.id }).delete();
+    return res.status(204).end();
   } catch (err) {
     return next(err);
   }

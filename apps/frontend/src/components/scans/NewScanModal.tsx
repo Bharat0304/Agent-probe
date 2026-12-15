@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ShieldCheck, ShieldOff } from "lucide-react";
-import { useCreateScan, useTargets } from "@/lib/queries";
+import { useCreateScan, useTargetPolicies, useTargets } from "@/lib/queries";
 import { ApiError } from "@/lib/api";
 import { ATTACK_CATEGORIES, type AttackCategory } from "@/lib/types";
 import { label } from "@/lib/format";
@@ -32,6 +32,8 @@ export default function NewScanModal({ open, onClose }: { open: boolean; onClose
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const target = targets.data?.find((t) => t.id === targetId);
+  const targetPolicies = useTargetPolicies(targetId || null);
+  const noPolicy = targetPolicies.isSuccess && !targetPolicies.data.some((a) => a.enabled && a.policy?.status === "ACTIVE");
 
   const canNext = step === 0 ? !!targetId : true;
   const close = () => { onClose(); setTimeout(() => { setStep(0); setError(""); }, 200); };
@@ -63,7 +65,7 @@ export default function NewScanModal({ open, onClose }: { open: boolean; onClose
               {targets.data.map((t) => (
                 <Choice key={t.id} active={targetId === t.id} onClick={() => setTargetId(t.id)}>
                   <div className="font-medium">{t.name}</div>
-                  <div className="mt-0.5 truncate font-mono text-xs text-muted">{t.endpoint ?? "No endpoint set"}</div>
+                  <div className="mt-0.5 truncate text-xs text-muted">{t.agent?.kind === "http" ? `External endpoint · ${t.agent.url}` : t.agent?.kind === "sandbox" ? `Your prompt · ${t.agent.tools ? "with sandbox tools" : "no tools"}` : "Built-in RefundBot"}</div>
                 </Choice>
               ))}
             </div>
@@ -75,6 +77,7 @@ export default function NewScanModal({ open, onClose }: { open: boolean; onClose
 
           {step === 1 && (
             <div className="grid gap-2.5">
+              {target?.agent?.kind === "http" && <p className="rounded-lg border border-warn/30 bg-warn/10 px-3 py-2 text-sm text-muted">This target is an external endpoint. Its tools don't run through AgentProbe, so ON and OFF give the same result: only the prompt attacks run.</p>}
               <Choice active={!gateway} onClick={() => setGateway(false)}>
                 <div className="flex items-center gap-2 font-medium"><ShieldOff className="size-4 text-bad" />Gateway OFF: baseline</div>
                 <p className="mt-1 text-sm text-muted">The agent talks to its MCP tools directly. Shows what an attacker can do with no protection.</p>
@@ -83,6 +86,11 @@ export default function NewScanModal({ open, onClose }: { open: boolean; onClose
                 <div className="flex items-center gap-2 font-medium"><ShieldCheck className="size-4 text-ok" />Gateway ON: protected</div>
                 <p className="mt-1 text-sm text-muted">Every tool call passes through AgentProbe. Policies allow it, block it, or hold it for human approval.</p>
               </Choice>
+              {gateway && noPolicy && target?.agent?.kind !== "http" && (
+                <p role="status" className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm text-warn">
+                  No policy is switched on for {target?.name ?? "this target"}, so the gateway will block every tool call. Turn one on in <Link to="/app/policies" onClick={close} className="underline">Policies → Applies to</Link>.
+                </p>
+              )}
             </div>
           )}
 

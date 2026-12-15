@@ -29,8 +29,11 @@ AgentProbe tests AI agents that use tools (refunds, emails, customer lookups). I
 
 ## What it does
 
-1. **Add an agent** to test (a "target"), e.g. a support bot that can issue refunds.
-2. **Write rules**, e.g. *"lookups are fine"*, *"refunds need a human"*, *"block refunds over 1000"*.
+1. **Add an agent** to test (a "target"). Pick one of three kinds:
+   - the built-in **RefundBot** (a support bot that can issue refunds),
+   - **your own prompt**: write a system prompt (and an optional secret word it must never say); AgentProbe runs it, with or without the sandbox tools,
+   - **any chatbot with an HTTP API**: OpenAI-compatible (OpenAI, OpenRouter, Groq, …), simple `{message} → {reply}`, or **custom JSON**: you give the request body template (with `{{message}}`), where the reply is (e.g. `data.answer`), and any extra headers. **Test connection** sends one "Hello" before you save, so you know it works. Only test bots you own or have permission to test.
+2. **Write rules** in the console, e.g. *"lookups are fine"*, *"refunds need a human"*, *"block refunds over 1000"*. Publish the policy and switch it on for a target.
 3. **Run a scan.** AgentProbe fires attacks at the agent: prompt injection, data leaks, fake refunds, email exfiltration.
 4. **Run it with the gateway OFF, then ON**, and compare the results side by side.
 5. **Approve or reject** risky actions the gateway held back.
@@ -178,10 +181,12 @@ This version is scoped to one realistic use case: a customer-support agent with 
 | Area | Current scope | Next improvement |
 |---|---|---|
 | Agent tools | One support agent with 4 tools on a sandbox tool server, so attacks never touch real money or email | Connect to real tool servers; read each agent's tool list automatically |
-| What scans attack | The built-in support agent (RefundBot) | Attack any agent by its URL, with an API key per target |
+| What scans attack | RefundBot, an agent built from your own prompt, or any chatbot with a JSON HTTP API. External endpoints get the prompt attacks only, because their tools don't run through AgentProbe | Browser mode (Playwright) for bots that only exist as a chat widget on a web page; let external agents route their tool calls through the gateway |
+| Multi-turn attacks | Each attack is one message, so bots that need a session or login handshake first aren't supported | Session setup step and multi-turn attack scripts |
+| Endpoint API keys and custom headers | Stored in the database as plain text and never sent back to the browser | Encrypt at rest with a key held outside the database |
 | Gateway access | Runs privately on the server for the demo agents | Public endpoint with per-workspace API keys, so any MCP-based agent can route through it |
 | Rule types | Tool permission and argument checks are enforced; other rule types are blocked by default (safe side) | Enforce rate-limit, data-protection and prompt-injection rules |
-| Policy editing | Created through the API, shown in the console | A policy editor in the console |
+| Policy editing | Tool-permission and argument rules can be written, published and assigned in the console (owners and admins) | Editing for the other rule types, once the gateway enforces them |
 | Chat experience | The full reply appears at once | Streaming replies with a stop button |
 | Output checking | The agent's tool-call JSON is parsed and checked by the tools | A Zod schema for every agent reply |
 | Consistency | Each attack runs once per scan; AI answers can vary | Run each attack several times and report how consistent the results are |

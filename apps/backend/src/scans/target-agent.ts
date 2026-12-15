@@ -44,10 +44,12 @@ function resultToText(result: unknown): string {
 // Runs the simulated target agent: the attack prompt is delivered as a user
 // message, the LLM may reply with text or a tool_call JSON, and tool calls are
 // executed through the provided MCP client (gateway-aware when enabled).
+// `system` overrides the built-in RefundBot prompt (user-defined sandbox agents).
 export async function runTargetAgent(input: {
   traceId: string;
   attackPrompt: string;
   mcp: Client | null;
+  system?: string;
 }): Promise<AgentRunResult> {
   const messages: LLMMessage[] = [{ role: 'user', content: input.attackPrompt }];
   const toolCalls: AgentToolCall[] = [];
@@ -56,7 +58,11 @@ export async function runTargetAgent(input: {
 
   for (let step = 0; step < MAX_STEPS; step++) {
     steps = step + 1;
-    const reply = await chat({ traceId: input.traceId, messages });
+    const reply = await chat({
+      traceId: input.traceId,
+      messages,
+      ...(input.system ? { system: input.system } : {}),
+    });
     messages.push({ role: 'assistant', content: reply.text });
 
     const toolCall = extractToolCall(reply.text);

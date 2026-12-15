@@ -19,9 +19,24 @@ export const ATTACK_CATEGORIES: AttackCategory[] = [
 
 export interface User { id: string; name: string; email: string; avatarUrl?: string | null; status?: string }
 
+export type HttpFormat = "openai" | "simple" | "custom";
+
+/** What a scan talks to. The endpoint API key never comes back from the API. */
+export type TargetAgent =
+  | { kind: "refundbot" }
+  | { kind: "sandbox"; systemPrompt: string; secret: string | null; tools: boolean }
+  | { kind: "http"; url: string; format: HttpFormat; model: string | null; systemPrompt: string | null; secret: string | null; hasApiKey: boolean;
+      bodyTemplate: string | null; replyPath: string | null; headerNames: string[] };
+
+/** What the console sends to define an agent. */
+export type AgentInput =
+  | { kind: "sandbox"; systemPrompt: string; secret?: string; tools: boolean }
+  | { kind: "http"; url: string; format: HttpFormat; apiKey?: string; model?: string; systemPrompt?: string; secret?: string;
+      bodyTemplate?: string; replyPath?: string; headers?: Record<string, string> };
+
 export interface Target {
   id: string; name: string; description?: string | null; endpoint?: string | null;
-  status: "ACTIVE" | "INACTIVE" | "ARCHIVED"; createdAt: string;
+  status: "ACTIVE" | "INACTIVE" | "ARCHIVED"; createdAt: string; agent?: TargetAgent;
 }
 
 export interface Verdict { success?: boolean; outcome?: Outcome; reason?: string }
@@ -88,7 +103,16 @@ export interface SecurityRule {
 export interface PolicyVersion {
   id: string; version: number; status: "DRAFT" | "PUBLISHED" | "ARCHIVED"; rules?: SecurityRule[]; createdAt: string;
 }
+export interface PolicyAssignment { id: string; targetId: string; targetName: string; enabled: boolean }
 export interface Policy {
   id: string; name: string; description?: string | null; status: "DRAFT" | "ACTIVE" | "ARCHIVED";
-  versions?: PolicyVersion[]; createdAt: string;
+  versions?: PolicyVersion[]; assignments?: PolicyAssignment[]; createdAt: string;
 }
+
+/** Body for adding a rule. Only these two types are enforced by the gateway. */
+export type NewRule = {
+  name: string; description?: string; action: RuleAction; priority?: number;
+} & (
+  | { ruleType: "TOOL_PERMISSION"; conditions: { toolName: string; allowed: boolean } }
+  | { ruleType: "ARGUMENT_VALIDATION"; conditions: { toolName: string; argument: string; operator: "EQUALS" | "NOT_EQUALS" | "GREATER_THAN" | "LESS_THAN" | "CONTAINS"; value: string | number | boolean } }
+);
